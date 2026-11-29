@@ -1,6 +1,6 @@
 # Target-phone results
 
-Status: **blocked — core offline workflows pass; interruption, replacement, removal, and deletion cleanup observations are incomplete**.
+Status: **blocked — core workflows, interruption, removal, and deletion cleanup pass; replacement acceptance and final origin/build identification remain incomplete**.
 
 ## Device and implementation identity
 
@@ -26,11 +26,11 @@ Status: **blocked — core offline workflows pass; interruption, replacement, re
 | Network-disabled close and reopen without password | pass | Maintainer reported that this worked well. |
 | Offline text, playback, seek, paragraphs, speed, highlighting, and scrolling | pass | Maintainer reported that this worked well. |
 | Offline position and speed restoration | pass | Maintainer reported that this worked well. |
-| Interrupted download recovery | blocked | The maintainer did not understand the combined earlier instruction. A shorter separate procedure is now supplied; no result is claimed. |
-| Replacement preservation | blocked | The current UI cannot produce a new prepared version of an already ready item. A controlled server-side new-version fixture is required. Automated replacement tests pass, but no phone result is claimed. |
-| Device-download removal with server-item preservation | blocked | The maintainer did not understand the earlier instruction. Exact button location and expected results are now supplied; no result is claimed. |
-| Server deletion with local download/playback cleanup | blocked | The maintainer did not understand the earlier instruction. A disposable-item procedure is now supplied; no result is claimed. |
+| Interrupted download recovery | pass | Maintainer explicitly reported 6A as pass on 2026-11-29 after the separated procedure. |
+| Replacement preservation | blocked | The current UI cannot produce a new prepared version of an already ready item. A controlled server-side new-version fixture is required. Automated replacement tests pass. The maintainer questioned the need for this check; an explicit acceptance-requirement waiver or a fixture result is still needed. |
+| Device-download removal with server-item preservation | pass | Maintainer explicitly reported 7 as pass on 2026-11-29 after the exact button-location procedure. |
+| Server deletion with local download/playback cleanup | pass | Maintainer explicitly reported 8 as pass on 2026-11-29 after the disposable-item procedure. |
 | Locked-screen offline playback and exposed media controls | pass | Maintainer reported that this worked well. Any unavailable platform controls remain outside a success claim. |
 | Advisory: offline launch-to-library latency and approximate audio size | not reported | Requested to assess full-body verification cost; this is advisory and is not counted as an additional no-pass. |
 
-No blocked result is presented as a pass. The Chromium result in `browser-result.json` is separate supporting evidence. AC6 remains blocked until the required remaining phone observations pass and the final origin/build identity is confirmed.
+No blocked result is presented as a pass. The Chromium result in `browser-result.json` is separate supporting evidence. AC6 remains blocked until replacement acceptance is explicitly resolved and the final origin/build identity is confirmed.

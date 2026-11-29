@@ -61,13 +61,14 @@ At revision `5f14f73abd4027ff8f34e43558f76662a68852e0`, the production service w
 | E8 | Full deterministic regression | C3 | 199 JavaScript tests, syntax checks, and 192 Python tests pass. Evidence: `automated-javascript.txt` and `automated-python.txt` in the issue evidence directory | Preserve the result in the reviewable implementation; rerun after any review change. |
 | E9 | Independent implementation review | C3 | The first review found four no-pass items: shallow cached-body checks, post-publication observer cleanup, refresh/download races, and all-lost recovery. Corrections and deferred/corruption tests were applied to code commit `4ed9aad2ca11b0412f0cfe57c12b161a4fdc6e95`. The same reviewer reported no substantive findings on re-review. | All first-round no-pass items are resolved. Keep final CI in the PR discussion and target-phone acceptance blocked pending the maintainer. |
 | E10 | Maintainer phone acceptance | C2 plus deployed implementation | On 2026-11-29 the maintainer reported passing download/persistence state, network-disabled reopen without password, offline playback/controls, state restoration, and locked-screen playback. Three combined instructions were unclear. PR comment: https://github.com/anton-pershin/vesna/pull/14#issuecomment-7249666860 | Record the passes. Split interruption, removal, and deletion into exact phone steps. Keep replacement blocked unless a controlled second version of the same item is available; the current UI cannot create it. |
+| E11 | Complete interruption, removal, and deletion phone checks | C2 plus deployed implementation | The maintainer explicitly reported 6A, 7, and 8 as pass. The maintainer questioned whether replacement check 6B requires action. PR comment: https://github.com/anton-pershin/vesna/pull/14#issuecomment-7249896658 | Record the three passes. Explain that replacement preservation protects an existing download during a failed update. Require either an explicit waiver of the phone-specific acceptance check or a controlled second-version result; do not silently discard it. |
 
 ### Next candidates
 
 - [x] Implement the linked general spec with deterministic integrity, failure, and offline-restart tests.
 - [x] Run real Chromium with controlled prepared items, complete downloads, full browser restarts, and disabled networking.
 - [x] Resolve independent review findings and keep the automated/browser evidence current.
-- [ ] Complete interrupted-download, replacement, removal, and deletion-cleanup phone observations; confirm the final fixed origin and visible build.
+- [ ] Resolve replacement acceptance through an explicit phone-check waiver or controlled-fixture result; confirm the final fixed origin and visible build.
 
 ### Linked specs
 
