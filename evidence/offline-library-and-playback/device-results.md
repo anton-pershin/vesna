@@ -1,27 +1,36 @@
 # Target-phone results
 
-Status: **blocked — final implementation has not been deployed for maintainer-assisted phone acceptance**.
+Status: **blocked — core offline workflows pass; interruption, replacement, removal, and deletion cleanup observations are incomplete**.
 
-## Known baseline
+## Device and implementation identity
 
 - Device: Huawei Pura 80 Pro used for the earlier milestones.
-- Baseline origin: the current issue origin confirmed by the maintainer.
+- Operating system: `Android 12; LMR-LX9 Build/HUAWEILMR-L29; 31; REL`.
+- Chrome: `138.0.7204.157`.
+- The maintainer confirmed on 2026-11-29 that both versions were unchanged from the earlier runs.
+- Procedure target and browser-tested implementation code: `c4026b46932755d7531e90ccb43ed48ac6aaa5b9`.
+- Final fixed HTTPS origin and visible online build: confirmation requested with the remaining observations.
+- The removed intermittent failure to load the shell is not part of this record.
+
+## Baseline
+
 - Baseline online commit: `5f14f73a`.
 - Baseline offline observation: the public shell opened and showed the password field, `Failed to fetch`, and the `M4` fallback. No offline library existed.
-- The removed intermittent failure to load the shell is not part of this record.
 
 ## Final implementation checks
 
 | Check | Result | Observation |
 |---|---|---|
-| Operating-system and Chrome versions recorded for final commit | blocked | Awaiting maintainer-assisted final deployment. |
-| Explicit per-item download and persistent-storage state | blocked | Not run on the final implementation. |
-| Network-disabled close and reopen without password | blocked | Not run on the final implementation. |
-| Offline text, playback, seek, paragraphs, speed, highlighting, and scrolling | blocked | Not run on the final implementation. |
-| Offline position and speed restoration | blocked | Not run on the final implementation. |
-| Interrupted download and replacement preservation | blocked | Not run on the final implementation. |
-| Device-download removal with server-item preservation | blocked | Not run on the final implementation. |
-| Server deletion with local download/playback cleanup | blocked | Not run on the final implementation. |
-| Locked-screen offline playback and exposed media controls | blocked | Not run on the final implementation. |
+| Operating-system and Chrome versions recorded for final procedure | pass | Maintainer reported on 2026-11-29 that both versions were the same as before; exact values are recorded above. |
+| Explicit per-item download and persistent-storage state | pass | Maintainer reported that this worked well. The exact granted/denied persistence value was not separately reported. |
+| Network-disabled close and reopen without password | pass | Maintainer reported that this worked well. |
+| Offline text, playback, seek, paragraphs, speed, highlighting, and scrolling | pass | Maintainer reported that this worked well. |
+| Offline position and speed restoration | pass | Maintainer reported that this worked well. |
+| Interrupted download recovery | blocked | The maintainer did not understand the combined earlier instruction. A shorter separate procedure is now supplied; no result is claimed. |
+| Replacement preservation | blocked | The current UI cannot produce a new prepared version of an already ready item. A controlled server-side new-version fixture is required. Automated replacement tests pass, but no phone result is claimed. |
+| Device-download removal with server-item preservation | blocked | The maintainer did not understand the earlier instruction. Exact button location and expected results are now supplied; no result is claimed. |
+| Server deletion with local download/playback cleanup | blocked | The maintainer did not understand the earlier instruction. A disposable-item procedure is now supplied; no result is claimed. |
+| Locked-screen offline playback and exposed media controls | pass | Maintainer reported that this worked well. Any unavailable platform controls remain outside a success claim. |
+| Advisory: offline launch-to-library latency and approximate audio size | not reported | Requested to assess full-body verification cost; this is advisory and is not counted as an additional no-pass. |
 
-No blocked result is presented as a pass. The Chromium result in `browser-result.json` is separate supporting evidence.
+No blocked result is presented as a pass. The Chromium result in `browser-result.json` is separate supporting evidence. AC6 remains blocked until the required remaining phone observations pass and the final origin/build identity is confirmed.

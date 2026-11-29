@@ -50,24 +50,51 @@ Use one fixed HTTPS origin and the installed Vesna PWA on the Huawei Pura 80 Pro
 6. Pause at a nonzero position with a non-default speed. Close and reopen offline again. Verify actual position and speed restoration.
 7. Verify that content input, source inspection, retry, and server deletion are unavailable offline.
 
-### Interruption and storage state
+### Interrupted download
 
-1. While online, start a download and disable networking before completion. Pass only if no new offline-ready state is published and an earlier complete version remains usable when present.
-2. Reconnect and retry. Verify one complete current download.
-3. Record persistent-storage denial or insufficient-space behavior if the device provides a controlled way to exercise it. Do not manufacture a success result.
-4. Missing or removed device data must produce a clear state and must not be called offline-ready.
+This checks that a half-finished download never becomes offline-ready. Use a prepared item that is not downloaded yet. A longer item makes this test easier.
 
-### Replacement and removal
+1. While online, open the item and select **Download for offline use**.
+2. Immediately disable Wi-Fi and mobile data before the download completes.
+3. Expected: a download failure or another incomplete state appears. **Available offline** must not appear. If the download finishes before networking is disabled, mark this check blocked and retry with a longer item; do not claim an interruption.
+4. Reconnect and retry the download. Expected: one complete item becomes **Available offline**.
 
-1. Download the original ready version.
-2. After a new prepared version exists, confirm that the old download remains usable and the interface offers an offline update.
-3. Download the update and verify that the new version works after an offline restart.
-4. Use **Remove offline download**. Verify that the server item remains online and the item no longer appears after an offline restart.
+If an earlier downloaded version of the same item already exists, also verify after the interruption that this earlier version still opens and plays offline.
 
-### Server deletion and locked screen
+### Replacement preservation
 
-1. Download a disposable prepared item.
-2. Online, confirm **Delete item**. Verify that its local download and playback state are removed on this phone and other downloads remain.
-3. With another fully downloaded item, start playback, lock the screen, and keep networking disabled. Verify continuity for the complete public test item. Record exposed lock-screen and headset controls; unavailable controls are not presented as working.
+This checks that a failed update does not destroy the earlier downloaded version. It requires **two prepared versions of the same server item**. The current phone UI does not provide an action that creates a new prepared version of an already ready item. A controlled server-side fixture must first prepare that second version.
+
+Do not delete and add the item again: that creates a different item and is not a replacement test. If no controlled second version is supplied, mark this phone check **blocked**. Automated tests already cover the behavior, but they do not turn the blocked phone check into a pass.
+
+With a controlled second version:
+
+1. Keep the original device download and confirm that **Offline update available** appears online.
+2. Start the update and disable networking before it completes. The original version must remain playable offline.
+3. Reconnect and complete the update. The new version must work after an offline restart.
+
+### Device-download removal
+
+This removes only the copy on the phone. It does not delete the saved server item.
+
+1. While online, open a downloaded item.
+2. Below the item actions and above the listening text, select **Remove offline download**.
+3. Expected: the item remains in the online library, but its offline-ready state disappears.
+4. Close the PWA, disable networking, and reopen it. The removed item must not appear in the offline library. If no other downloads remain, the connect-and-sign-in message is expected.
+
+### Server deletion and local cleanup
+
+Use a disposable downloaded item. Keep another downloaded item to check that it is unaffected.
+
+1. While online, open the disposable item.
+2. Open **Item actions** (the ⋮ button near **Source**), select **Delete item**, and confirm **Delete item** in the dialog.
+3. Expected: the item disappears from the online library.
+4. Close the PWA, disable networking, and reopen it. The deleted item must not appear or play. The other downloaded item must still open and play. If no other downloads remain, the connect-and-sign-in message is expected.
+
+The automated suite separately verifies local playback-state removal and other-item isolation.
+
+### Locked-screen playback
+
+With a fully downloaded item, start playback, lock the screen, and keep networking disabled. Verify continuity for the complete public test item. Record exposed lock-screen and headset controls; unavailable controls are not presented as working.
 
 Record every result in `device-results.md`. Any unperformed required check is **blocked**. Do not mark AC6 or the issue accepted until the required phone results pass.

@@ -13,7 +13,7 @@ Status: **automated and controlled Chromium checks pass; target-phone acceptance
 - Python: `3.12.13`.
 - Chromium: `141.0.7390.37`.
 - Controlled live fixture: loopback FastAPI, durable worker, deterministic WAV speech, real FFmpeg assembly, and a prepared public Markdown item.
-- Target phone: final implementation not yet deployed; see `device-results.md`.
+- Target phone: on 2026-11-29 the maintainer reported passing core download/offline/playback/resume/locked-screen checks. Interruption, replacement, removal, and deletion cleanup remain incomplete; final fixed-origin/build confirmation is requested. See `device-results.md`.
 
 Credentials, cookies, private item identifiers, source content, and the temporary runtime database are not recorded.
 
@@ -23,10 +23,10 @@ Credentials, cookies, private item identifiers, source content, and the temporar
 |---|---|---|
 | AC1 Manifest and explicit download | pass in automated/Chromium scope | Server tests cover authentication, ready/unready versions, and tampering. Browser runner explicitly downloads one item and verifies four prepared resources. Persistent-storage denial shows a warning rather than permanent retention. |
 | AC2 Atomic failure and storage handling | pass in automated scope | Tests cover interruption, non-200 and malformed/mismatched resources, index/item-cache write failures, insufficient estimated space, staged and published corruption/truncation/empty/unreadable bodies, concurrent replacement, observer failure, removal, reconciliation, and old-cache cleanup failure. Previous publications survive failed replacements. |
-| AC3 Offline library and playback | pass in Chromium; phone blocked | Two full offline cold restarts open the library and reader without a password. Playback, selected paragraph, previous/next, highlighting, automatic scrolling, speed/position restoration, and cached `200`/`206`/`416` responses pass. No prepared request fails offline. Phone evidence is not available. |
+| AC3 Offline library and playback | pass in Chromium and core phone scope | Two full Chromium cold restarts pass. The maintainer also reported passing phone close/reopen without password, offline text/playback/controls/highlighting/scrolling, position/speed restoration, and locked-screen playback. No prepared request fails offline in Chromium. |
 | AC4 Reconciliation, updates, and removal | pass in automated/Chromium scope | Tests cover update availability, replacement, orphan reconciliation, deletion cleanup, and update preservation. Browser removal preserves the server item. |
 | AC5 Security and regression | pass | 199 JavaScript tests and 192 Python tests pass. Browser cache inspection finds zero auth, unrelated library, or source responses. Existing probe, authentication, playback, and deletion tests remain green. |
-| AC6 Live browser, target phone, and evidence | **blocked** | The controlled real-Chromium run passes. Required target-phone checks are not performed and are not claimed as passed. |
+| AC6 Live browser, target phone, and evidence | **blocked** | The controlled real-Chromium run and core phone workflows pass. Interrupted download, replacement preservation, device removal, deletion cleanup, and final origin/build confirmation remain incomplete. No incomplete result is claimed as passed. |
 
 ## Automated results
 
