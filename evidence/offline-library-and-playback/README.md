@@ -63,14 +63,26 @@ If an earlier downloaded version of the same item already exists, also verify af
 
 ### Replacement preservation
 
-This checks that a failed update does not destroy the earlier downloaded version. It requires **two prepared versions of the same server item**. The current phone UI does not provide an action that creates a new prepared version of an already ready item. A controlled server-side fixture must first prepare that second version.
+This checks that a failed update does not destroy the earlier downloaded version. It requires **two prepared versions of the same server item**. The current phone UI does not provide an action that creates a new prepared version of an already ready item. A controlled server-side fixture must first prepare that second version. Use the operator-only `server/replacement_fixture.py` on the deployment machine. It selects one ready Markdown test item by its exact public title, retains its previous version, and prepares one new candidate version through the normal worker and TTS path. Stop other preparation first and use only a controlled test library.
 
-Do not delete and add the item again: that creates a different item and is not a replacement test. If no controlled second version is supplied, mark this phone check **blocked**. Automated tests already cover the behavior, but they do not turn the blocked phone check into a pass.
+```sh
+TEST_TITLE='exact public title of the downloaded test item'
+sudo systemctl stop vesna-worker
+set -a
+. /etc/vesna/worker.env
+set +a
+/opt/vesna/venv/bin/python /opt/vesna/server/replacement_fixture.py --title "$TEST_TITLE"
+sudo systemctl start vesna-worker
+```
+
+Always restart `vesna-worker`, including after a fixture failure. The script prints no item or version identifiers. A successful run ends with `Replacement version prepared. Refresh the online library on the phone.`
+
+Do not delete and add the item again: that creates a different item and is not a replacement test. If the fixture cannot be run, mark this phone check **blocked**. Automated tests already cover the behavior, but they do not turn the blocked phone check into a pass.
 
 With a controlled second version:
 
-1. Keep the original device download and confirm that **Offline update available** appears online.
-2. Start the update and disable networking before it completes. The original version must remain playable offline.
+1. Keep the original device download. Online, return to the library and use the **Refresh library** button. Open the item and confirm **Offline update available** or **Download offline update** appears.
+2. Select **Download offline update** and disable networking before it completes. The original version must remain playable offline.
 3. Reconnect and complete the update. The new version must work after an offline restart.
 
 ### Device-download removal

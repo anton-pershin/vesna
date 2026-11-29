@@ -223,4 +223,5 @@ Add `GET /api/items/{item_id}/versions/{version}/manifest` behind the existing o
 4. Implement the accessible reader controls and preserve existing playback lifecycle tests.
 5. Run the complete JavaScript and Python suites and syntax checks.
 6. Run real Chromium cold-restart checks with controlled prepared items and no external providers.
-7. Record target-phone results with the maintainer. Do not mark blocked phone checks as passed.
+7. For the phone replacement check, use the operator-only `server/replacement_fixture.py` with the regular worker stopped. It prepares a second version of one controlled Markdown item through the normal worker/TTS path, retains the previous version, and exposes no application API or UI action.
+8. Record target-phone results with the maintainer. Do not mark blocked phone checks as passed.
