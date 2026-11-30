@@ -1,0 +1,150 @@
+## British Kokoro voice
+
+### 1. Requirement analysis
+
+Issue #15 replaces the current American Piper voice with a higher-quality British voice. The open-ended candidate selection is recorded in [the British TTS quality investigation](../investigations/british-tts-quality.md). The user selected full-precision Kokoro v1.0 `bm_george` after listening to matched Joe, Cori, Emma, and George samples. The user judged George much better than Joe, acceptable in voice dynamics, and respectful of punctuation to a certain extent. This qualified listening result does not claim perfect punctuation handling.
+
+Only `anton-pershin/vesna` changes. No comourat or other external-repository change is required. The constitution and its layered architecture remain unchanged. Spec 03 FR8 and AC4 supply the existing evaluation procedure; this spec adds the selected engine and its bounded operating profile.
+
+**R1. Selected British voice**
+
+Use local CPU-only Kokoro v1.0 with the full-precision `kokoro-v1.0.onnx` model and British male voice `bm_george` as the single configured voice for new preparations in the documented development deployment. Use `kokoro-onnx==0.6.1`, `onnxruntime==1.31.1`, `numpy==2.5.5`, `soundfile==0.13.1`, Python 3.12, `lang="en-gb"`, speed 1.0, trimming enabled, sentence pause 0.25 seconds, and clause pause 0.10 seconds. Use voice identity `kokoro-en-gb-george-beb0d184`.
+
+Remove Joe and Piper from the selected installation and configuration examples. Historical evidence and existing prepared versions remain unchanged. Do not regenerate existing items.
+
+**B1. New or retried preparation**
+
+Generate every paragraph through the selected George configuration. Record the new voice identity in the prepared-version manifest. A retry after the voice change must not reuse Joe segments; the existing voice-keyed speech-stage cache already supplies this behavior.
+
+**B2. Existing prepared version**
+
+Keep its audio, manifest, voice identity, downloads, and playback behavior unchanged. The new dependency and deployment configuration must not mutate stored artifacts.
+
+**R2. Reproducible local engine command**
+
+Add a small Vesna-owned command entry point that accepts a UTF-8 input-file path, WAV-output path, model path, voice-asset path, and voice name. It must call Kokoro with the R1 settings and write non-empty, finite, mono 24,000 Hz PCM-16 WAV. Use the default `Kokoro` CPU session; custom arena, memory-pattern, and thread settings were measured and rejected because they increased peak memory.
+
+Split input into bounded chunks of at most 150 characters, preferring the latest punctuation or whitespace boundary in each chunk and using a hard split only when no boundary exists. Load the model once and stream chunks into one output WAV rather than retaining all generated chunks. Chunking must not drop or reorder words. Regenerate the final George command-adapter samples through this exact implementation so the durable evidence does not confuse the unchunked candidate selection with the deployed chunking path.
+
+Reject empty input, input longer than 4,000 characters, invalid settings, and engine failures with a non-zero exit status. Do not place source text in process arguments, use a shell, access a network service during synthesis, or expose a public listener.
+
+Retain the existing generic `CommandSpeechEngine`, loopback HTTP adapter, worker client, output validation, and audio assembly. Do not add a second HTTP service or a browser speech path.
+
+**R3. Hash-verified and pinned installation**
+
+Pin all new Python dependencies in `server/uv.lock`. Supply a model installer that downloads only HTTPS assets from immutable or explicitly pinned public locations and verifies SHA-256 before installation. Pin the full-precision ONNX asset at `beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a` and voice assets at `bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d`. Retain the upstream model license and voice information with the installed assets. Do not commit model binaries, credentials, private endpoints, or runtime data.
+
+**R4. Bounded Kokoro deployment**
+
+The documented Kokoro profile must set `VESNA_MAX_PARAGRAPH_CHARS=4000` in the API, worker, and private TTS environments, set the engine command's maximum to 4,000 characters, and set both `VESNA_TTS_ENGINE_TIMEOUT` and `VESNA_TTS_OVERALL_TIMEOUT` to 600 seconds. Set `VESNA_WORKER_LEASE_SECONDS=900` so a permitted TTS call cannot outlive the lease. The private TTS endpoint must apply the configured 4,000-character limit rather than only the model's independent 20,000-character upper bound. Retain one worker and one sequential TTS request. Retain the 25,000,000-byte WAV response/output limit.
+
+A real 4,000-character-or-less boundary sample must complete within 600 seconds, produce no more than 25,000,000 bytes, and remain at or below 1,000,000,000 bytes peak RSS. Convert the kernel-reported KiB value explicitly. This is a deployment-profile bound, not a claim that arbitrary input length is safe. The application-code defaults for other engine profiles remain unchanged.
+
+**R5. Durable voice and quality evidence**
+
+Store the matched evaluation in `evidence/british-tts-voice/`. Include at least Cori, Emma, and George as British candidates and Joe as the baseline, identical source paragraphs, all three-run measurements, durable third-run WAV samples, SHA-256 hashes, model identities and settings, dependency versions, generation-time/audio-duration ratios, and maximum peak RSS. Show the 1 GB comparison for every candidate. Link the user's George selection and record the qualified punctuation and dynamics judgement.
+
+Add the real selected-engine boundary result and real article and Markdown preparation evidence. Identify the Vesna commit, commands, environment, and explicit pass/fail/blocked outcomes. An unperformed check is not a pass.
+
+**R6. Focused compatibility and documentation**
+
+Update the README, server documentation, deployment instructions, environment examples, live-check voice default, dependency locks, and model-installation procedure so a clean checkout installs and runs only George as the documented live voice. Preserve the existing loopback-only security boundary, authentication, preparation states, retry behavior, read-along timings, offline downloads, and target-phone contracts. No constitution, validation-spec, terminology, PWA, API-schema, or database-schema amendment is needed.
+
+### 2. Tests
+
+**T1. Kokoro command unit tests**
+
+Use controlled fake Kokoro objects and temporary files. Verify exact R1 engine arguments, UTF-8 input handling, mono PCM-16 output, valid output acceptance, empty and over-4,000-character rejection, invalid speed/pause/limit rejection, missing output, non-finite audio, and non-zero failure behavior. Verify that inputs longer than 150 characters use bounded, ordered chunks, including both matched listening texts. Assert that text is read from the input path and is not added to argv. Cover R1, R2, B1, and the engine side of R4.
+
+**T2. Deployment and dependency contract tests**
+
+Inspect the versioned project and environment examples. Assert the `vesna-kokoro` entry point and locked TTS dependencies; assert the George model/voice paths and voice identity; assert matching 4,000-character API, worker, private-TTS, and engine bounds; assert matching 600-second engine and worker deadlines; assert the 900-second worker lease and unchanged 25,000,000-byte limit; and assert no selected example still invokes Piper or Joe. Run shell syntax checks for the installer and service definitions. Cover R1–R4 and R6.
+
+**T3. Existing compatibility regression tests**
+
+Run the complete deterministic Python and JavaScript suites and syntax checks. Retain the existing changed-voice retry test, which must regenerate both paragraphs, and the audio assembly tests, which must accept and convert the selected 24 kHz WAV. Run TTS loopback, timeout, response-limit, and failure-injection tests unchanged. Cover B1, B2, R2, and R6.
+
+**T4. Installation and selected-engine checks**
+
+From a clean temporary model directory, run the installer and verify the pinned model, voice assets, license, and voice information hashes. Synthesize the matched George samples through the Vesna entry point and the generic command adapter. Validate the WAV through the existing validator and assemble a controlled multi-paragraph item. Cover R1–R3 and R6.
+
+**T5. Boundary resource check**
+
+Run George on the recorded boundary text with interpreter startup and model loading included. Record wall time, audio duration, ratio, WAV bytes, format, SHA-256, and `/usr/bin/time` maximum RSS. Pass only if wall time is at most 600 seconds, WAV size is at most 25,000,000 bytes, and peak RSS is at most 1,000,000,000 bytes. Run sequentially with no concurrent TTS. Cover R4 and R5.
+
+**T6. Real local preparation checks**
+
+Using the selected installed model and documented environment, prepare one controlled public article and one controlled UTF-8 Markdown document through the real loopback TTS adapter and one worker. Verify non-empty playable audio, exact paragraph/timing consistency, George voice identity, and no public TTS exposure. Include punctuation and Vesna vocabulary in the controlled Markdown check. Cover B1, R5, and R6.
+
+**T7. Listening and evaluation record check**
+
+Confirm that the durable record contains all required candidates, texts, samples, hashes, measurements, memory comparisons, model settings, and the user's George decision. The selected voice must be the one used in T4–T6. A missing listening judgement or a missing/blocked required check prevents completion. Cover R5.
+
+### 3. High-level solution design
+
+The constitution's layered and deployment design remains unchanged. Green marks the configured API/worker boundary and the changed private TTS engine. Presentation, comourat, persistence schemas, artifact contracts, and audio assembly are unchanged.
+
+```mermaid
+flowchart TB
+  subgraph Presentation["Presentation layer — phone / Chrome PWA"]
+    UI["PWA interface<br/>input · library · reader"]
+    Player["HTML audio player<br/>read-along · Media Session"]
+    SW["Service worker<br/>offline launch · audio byte ranges"]
+    Device["Device storage<br/>text · audio · timings · position"]
+    UI -->|play / seek| Player
+    UI -->|download / save state| Device
+    Player -->|offline audio requests| SW
+    SW -->|read offline files| Device
+    UI -->|offline launch| SW
+  end
+  subgraph Application["Application layer — HTTPS host"]
+    API["Authenticated HTTPS API<br/>4,000-character Kokoro profile"]
+    Worker["Preparation worker<br/>600-second bounded TTS call"]
+    Integration["Comourat integration<br/>unchanged"]
+    Assembly["Audio assembly<br/>unchanged mono 24 kHz MP3"]
+    Worker -->|prepare URL content| Integration
+    Worker -->|assemble generated audio| Assembly
+  end
+  subgraph Persistence["Persistence layer — HTTPS host"]
+    Records["Server records / job storage<br/>unchanged schemas"]
+    Artifacts["Artifact store<br/>voice-keyed segments · versions"]
+  end
+  subgraph Home["Application layer — home server / no public HTTPS"]
+    TTS["Private HTTP TTS service<br/>Kokoro v1.0 · bm_george · en-gb"]
+  end
+  Worker -->|loopback in M3 / protected private HTTP later| TTS
+  TTS -->|generated paragraph WAV| Worker
+  subgraph External["External dependency and providers"]
+    Comourat["comourat library<br/>unchanged"]
+    Providers["Content sources<br/>unchanged"]
+    Comourat -->|retrieve / search / generate| Providers
+  end
+  UI -->|HTTPS: submit / status / library / downloads| API
+  Player -->|HTTPS: authorized online audio| API
+  API -->|save jobs / read library| Records
+  API -->|read prepared artifacts| Artifacts
+  Worker -->|claim jobs / save stage outputs| Records
+  Records -->|stored source / Markdown upload| Worker
+  Worker -->|save segments / publish versions| Artifacts
+  Integration -->|library calls| Comourat
+  classDef changed fill:#c7f9cc,stroke:#16732d,stroke-width:2px;
+  class API,Worker,TTS changed;
+```
+
+The command-level design adds one replaceable engine executable inside the existing TTS service. It does not move text into command arguments or change the worker's paragraph interface.
+
+```mermaid
+flowchart LR
+  Input["Listening paragraph<br/>UTF-8 · at most 4,000 chars"] --> Adapter["Existing loopback TTS adapter"]
+  Adapter -->|input/output file placeholders| Command["Existing CommandSpeechEngine<br/>600-second timeout · 25 MB limit"]
+  Command --> CLI["New vesna-kokoro command<br/>validate input · chunks at most 150 chars<br/>stream one WAV"]
+  CLI --> Kokoro["kokoro-onnx 0.6.1 · default CPU session<br/>full-precision v1.0 · bm_george<br/>en-gb · speed 1.0<br/>0.25 s sentence · 0.10 s clause pauses"]
+  Kokoro --> WAV["Mono PCM-16 WAV<br/>24,000 Hz"]
+  WAV --> Validate["Existing WAV validation"]
+  Validate --> Cache["Existing voice-keyed stage cache<br/>kokoro-en-gb-george-beb0d184"]
+  Cache --> Assemble["Existing audio assembly<br/>paragraph timings preserved"]
+  classDef changed fill:#c7f9cc,stroke:#16732d,stroke-width:2px;
+  class CLI,Kokoro changed;
+```
+
+Installation downloads the pinned full-precision model, voice table, Apache-2.0 license, and upstream voice information, verifies their hashes, and installs them outside source control. Deployment examples configure only the worker to call loopback TTS. Existing published artifacts are read-only during this change. New and retried stages use the new voice identity, which invalidates earlier voice-specific cache entries through the existing worker rule.

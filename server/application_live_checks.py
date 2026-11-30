@@ -72,10 +72,14 @@ def wait_ready(client: httpx.Client, item_id: str, deadline: float) -> dict:
         time.sleep(0.5)
 
 
-def artifact_data(client: httpx.Client, item: dict) -> tuple[dict, dict, bytes, dict]:
+def artifact_data(client: httpx.Client, item: dict, voice_id: str) -> tuple[dict, dict, bytes, dict]:
     item_id = item["id"]
     version = item["version"]
     base = f"/api/items/{item_id}/versions/{version}"
+    manifest_response = client.get(f"{base}/manifest")
+    require(manifest_response, 200)
+    manifest = manifest_response.json()
+    assert manifest["voice_id"] == voice_id
     text_response = client.get(f"{base}/text")
     timing_response = client.get(f"{base}/timings")
     require(text_response, 200)
@@ -98,6 +102,7 @@ def artifact_data(client: httpx.Client, item: dict) -> tuple[dict, dict, bytes, 
     with httpx.Client(base_url=str(client.base_url), timeout=30) as unauthenticated:
         require(unauthenticated.get(f"{base}/audio"), 401)
     return text, timings, audio, {
+        "manifest_voice_id": manifest["voice_id"],
         "audio_bytes": len(audio),
         "audio_sha256": digest(audio),
         "range_206": True,
@@ -142,8 +147,8 @@ def run(args: argparse.Namespace) -> dict:
         markdown = markdown_detail["item"]
         assert args.article_title_contains in article["title"]
         assert article["source_url"] == args.article_url
-        article_text, _, article_audio, article_checks = artifact_data(client, article)
-        markdown_text, _, markdown_audio, markdown_checks = artifact_data(client, markdown)
+        article_text, _, article_audio, article_checks = artifact_data(client, article, args.voice_id)
+        markdown_text, _, markdown_audio, markdown_checks = artifact_data(client, markdown, args.voice_id)
         combined = "\n".join(p["text"] for p in article_text["paragraphs"])
         assert args.article_text_contains in combined
         original = client.get(f"/api/items/{markdown_id}/source")
@@ -192,8 +197,8 @@ def main() -> None:
     parser.add_argument("--article-title-contains", default="Example Domain")
     parser.add_argument("--article-text-contains", default="documentation examples")
     parser.add_argument("--markdown-file", required=True)
-    parser.add_argument("--voice-id", default="piper-en-us-joe-medium-cf910fb5")
-    parser.add_argument("--overall-timeout", type=float, default=300)
+    parser.add_argument("--voice-id", default="kokoro-en-gb-george-beb0d184")
+    parser.add_argument("--overall-timeout", type=float, default=3600)
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
     result = run(args)

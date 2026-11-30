@@ -1,0 +1,679 @@
+{
+  "schema": 1,
+  "issue": "https://github.com/anton-pershin/vesna/issues/15",
+  "method": {
+    "runs_per_candidate_and_text": 3,
+    "sequence": "sequential",
+    "includes_startup_and_model_loading": true,
+    "memory_source": "/usr/bin/time -v maximum resident set size",
+    "wall_time_source": "parent monotonic clock around /usr/bin/time and engine",
+    "durable_run": 3,
+    "cpu_only": true
+  },
+  "texts": {
+    "core": {
+      "sha256": "d586c2a5ed7dc42c00a0a0536b094337cd868a1d0797151bf590f53f51e44fb4",
+      "characters": 369
+    },
+    "punctuation": {
+      "sha256": "cf5193532834a559c8b4287663b3c548f33524afb784bddb2a3f34ac062e111e",
+      "characters": 368
+    }
+  },
+  "candidates": [
+    {
+      "id": "joe",
+      "texts": {
+        "core": {
+          "runs": [
+            {
+              "run": 1,
+              "wall_seconds": 6.03,
+              "audio_seconds": 22.058957,
+              "wall_per_audio": 0.2734,
+              "peak_rss_kib": 251728,
+              "sample_sha256": "b6972a3cad7497155b0170ee68185f689ca62e26b200500b4087293d9bcf0dcd",
+              "format": {
+                "programs": [],
+                "streams": [
+                  {
+                    "codec_name": "pcm_s16le",
+                    "sample_rate": "22050",
+                    "channels": 1
+                  }
+                ],
+                "format": {
+                  "duration": "22.058957"
+                }
+              }
+            },
+            {
+              "run": 2,
+              "wall_seconds": 4.6197,
+              "audio_seconds": 21.815147,
+              "wall_per_audio": 0.2118,
+              "peak_rss_kib": 251752,
+              "sample_sha256": "a12169608e4e576265f4e0bca6a5447de2e936beb4c676128e564a4a606c58a1",
+              "format": {
+                "programs": [],
+                "streams": [
+                  {
+                    "codec_name": "pcm_s16le",
+                    "sample_rate": "22050",
+                    "channels": 1
+                  }
+                ],
+                "format": {
+                  "duration": "21.815147"
+                }
+              }
+            },
+            {
+              "run": 3,
+              "wall_seconds": 5.9029,
+              "audio_seconds": 21.989297,
+              "wall_per_audio": 0.2684,
+              "peak_rss_kib": 251976,
+              "sample_sha256": "adee7b84cd2d5357c04f4e34e736acd2fe65d06372f7be9a6fe6cf161390f534",
+              "format": {
+                "programs": [],
+                "streams": [
+                  {
+                    "codec_name": "pcm_s16le",
+                    "sample_rate": "22050",
+                    "channels": 1
+                  }
+                ],
+                "format": {
+                  "duration": "21.989297"
+                }
+              }
+            }
+          ],
+          "median_wall_per_audio": 0.2684,
+          "maximum_peak_rss_kib": 251976,
+          "durable_sample": "audio/joe-core.wav",
+          "durable_sample_sha256": "adee7b84cd2d5357c04f4e34e736acd2fe65d06372f7be9a6fe6cf161390f534"
+        },
+        "punctuation": {
+          "runs": [
+            {
+              "run": 1,
+              "wall_seconds": 5.7036,
+              "audio_seconds": 23.533424,
+              "wall_per_audio": 0.2424,
+              "peak_rss_kib": 249340,
+              "sample_sha256": "3c476c19ba4568d712268674400a9cb86990dd2c37496554fe62669a5aeaa36b",
+              "format": {
+                "programs": [],
+                "streams": [
+                  {
+                    "codec_name": "pcm_s16le",
+                    "sample_rate": "22050",
+                    "channels": 1
+                  }
+                ],
+                "format": {
+                  "duration": "23.533424"
+                }
+              }
+            },
+            {
+              "run": 2,
+              "wall_seconds": 5.8504,
+              "audio_seconds": 23.556644,
+              "wall_per_audio": 0.2484,
+              "peak_rss_kib": 255408,
+              "sample_sha256": "5805f746e3ac871bdd2792e86e7fbe899e8b4db8d884798e6123344ad6e5471d",
+              "format": {
+                "programs": [],
+                "streams": [
+                  {
+                    "codec_name": "pcm_s16le",
+                    "sample_rate": "22050",
+                    "channels": 1
+                  }
+                ],
+                "format": {
+                  "duration": "23.556644"
+                }
+              }
+            },
+            {
+              "run": 3,
+              "wall_seconds": 5.5315,
+              "audio_seconds": 23.486984,
+              "wall_per_audio": 0.2355,
+              "peak_rss_kib": 247504,
+              "sample_sha256": "65f6830e67b8ad5ff3ca88072933040619b6efdd4a3751e7eb3a59eceebe7e67",
+              "format": {
+                "programs": [],
+                "streams": [
+                  {
+                    "codec_name": "pcm_s16le",
+                    "sample_rate": "22050",
+                    "channels": 1
+                  }
+                ],
+                "format": {
+                  "duration": "23.486984"
+                }
+              }
+            }
+          ],
+          "median_wall_per_audio": 0.2424,
+          "maximum_peak_rss_kib": 255408,
+          "durable_sample": "audio/joe-punctuation.wav",
+          "durable_sample_sha256": "65f6830e67b8ad5ff3ca88072933040619b6efdd4a3751e7eb3a59eceebe7e67"
+        }
+      }
+    },
+    {
+      "id": "cori",
+      "texts": {
+        "core": {
+          "runs": [
+            {
+              "run": 1,
+              "wall_seconds": 16.7301,
+              "audio_seconds": 19.853061,
+              "wall_per_audio": 0.8427,
+              "peak_rss_kib": 299316,
+              "sample_sha256": "3e7c5a3aa19329c8788661c2225b07bb71de16164622fe860ec44682e172e85a",
+              "format": {
+                "programs": [],
+                "streams": [
+                  {
+                    "codec_name": "pcm_s16le",
+                    "sample_rate": "22050",
+                    "channels": 1
+                  }
+                ],
+                "format": {
+                  "duration": "19.853061"
+                }
+              }
+            },
+            {
+              "run": 2,
+              "wall_seconds": 17.9559,
+              "audio_seconds": 20.65415,
+              "wall_per_audio": 0.8694,
+              "peak_rss_kib": 304508,
+              "sample_sha256": "9851f84660ba8696b6e2fb7105c21d83023b6f833ac55692abcc68fad9e253a3",
+              "format": {
+                "programs": [],
+                "streams": [
+                  {
+                    "codec_name": "pcm_s16le",
+                    "sample_rate": "22050",
+                    "channels": 1
+                  }
+                ],
+                "format": {
+                  "duration": "20.654150"
+                }
+              }
+            },
+            {
+              "run": 3,
+              "wall_seconds": 20.1805,
+              "audio_seconds": 20.43356,
+              "wall_per_audio": 0.9876,
+              "peak_rss_kib": 301136,
+              "sample_sha256": "672094457162bd96f3c4a0cd4496161cabaff7e361fbbdf4d2d8217a43307d2b",
+              "format": {
+                "programs": [],
+                "streams": [
+                  {
+                    "codec_name": "pcm_s16le",
+                    "sample_rate": "22050",
+                    "channels": 1
+                  }
+                ],
+                "format": {
+                  "duration": "20.433560"
+                }
+              }
+            }
+          ],
+          "median_wall_per_audio": 0.8694,
+          "maximum_peak_rss_kib": 304508,
+          "durable_sample": "audio/cori-core.wav",
+          "durable_sample_sha256": "672094457162bd96f3c4a0cd4496161cabaff7e361fbbdf4d2d8217a43307d2b"
+        },
+        "punctuation": {
+          "runs": [
+            {
+              "run": 1,
+              "wall_seconds": 19.8599,
+              "audio_seconds": 21.768707,
+              "wall_per_audio": 0.9123,
+              "peak_rss_kib": 316236,
+              "sample_sha256": "ce86b22d16dbdd5b8e15ebc982ad3afb73e5cabc078797d9679b2d3d0962c0c3",
+              "format": {
+                "programs": [],
+                "streams": [
+                  {
+                    "codec_name": "pcm_s16le",
+                    "sample_rate": "22050",
+                    "channels": 1
+                  }
+                ],
+                "format": {
+                  "duration": "21.768707"
+                }
+              }
+            },
+            {
+              "run": 2,
+              "wall_seconds": 19.9675,
+              "audio_seconds": 23.498594,
+              "wall_per_audio": 0.8497,
+              "peak_rss_kib": 318772,
+              "sample_sha256": "d644881e2c3ab4652875277a2c7bd54882be119e2b9d8198adb71e89d9081236",
+              "format": {
+                "programs": [],
+                "streams": [
+                  {
+                    "codec_name": "pcm_s16le",
+                    "sample_rate": "22050",
+                    "channels": 1
+                  }
+                ],
+                "format": {
+                  "duration": "23.498594"
+                }
+              }
+            },
+            {
+              "run": 3,
+              "wall_seconds": 18.0042,
+              "audio_seconds": 23.045805,
+              "wall_per_audio": 0.7812,
+              "peak_rss_kib": 303620,
+              "sample_sha256": "fff18477534dd2aaf321f393a9ab1f34baa663f1b37033c582155e00d32b14bc",
+              "format": {
+                "programs": [],
+                "streams": [
+                  {
+                    "codec_name": "pcm_s16le",
+                    "sample_rate": "22050",
+                    "channels": 1
+                  }
+                ],
+                "format": {
+                  "duration": "23.045805"
+                }
+              }
+            }
+          ],
+          "median_wall_per_audio": 0.8497,
+          "maximum_peak_rss_kib": 318772,
+          "durable_sample": "audio/cori-punctuation.wav",
+          "durable_sample_sha256": "fff18477534dd2aaf321f393a9ab1f34baa663f1b37033c582155e00d32b14bc"
+        }
+      }
+    },
+    {
+      "id": "emma",
+      "texts": {
+        "core": {
+          "runs": [
+            {
+              "run": 1,
+              "wall_seconds": 20.3517,
+              "audio_seconds": 20.158,
+              "wall_per_audio": 1.0096,
+              "peak_rss_kib": 931404,
+              "sample_sha256": "7dfe553a19c9052cd1ee02b2b127e319c565c1bfb260deb391f5e45324e8caaa",
+              "format": {
+                "programs": [],
+                "streams": [
+                  {
+                    "codec_name": "pcm_s16le",
+                    "sample_rate": "24000",
+                    "channels": 1
+                  }
+                ],
+                "format": {
+                  "duration": "20.158000"
+                }
+              }
+            },
+            {
+              "run": 2,
+              "wall_seconds": 20.1049,
+              "audio_seconds": 20.158,
+              "wall_per_audio": 0.9974,
+              "peak_rss_kib": 926072,
+              "sample_sha256": "5af56cdd7cec48d74bc6984580aa819ee53990106a23186f028b5e56b8ed2d29",
+              "format": {
+                "programs": [],
+                "streams": [
+                  {
+                    "codec_name": "pcm_s16le",
+                    "sample_rate": "24000",
+                    "channels": 1
+                  }
+                ],
+                "format": {
+                  "duration": "20.158000"
+                }
+              }
+            },
+            {
+              "run": 3,
+              "wall_seconds": 19.6938,
+              "audio_seconds": 20.158,
+              "wall_per_audio": 0.977,
+              "peak_rss_kib": 925732,
+              "sample_sha256": "e9650aa78776d1d859605400581690d8d4c6fafbb81b9249147a6f9fbdc3742e",
+              "format": {
+                "programs": [],
+                "streams": [
+                  {
+                    "codec_name": "pcm_s16le",
+                    "sample_rate": "24000",
+                    "channels": 1
+                  }
+                ],
+                "format": {
+                  "duration": "20.158000"
+                }
+              }
+            }
+          ],
+          "median_wall_per_audio": 0.9974,
+          "maximum_peak_rss_kib": 931404,
+          "durable_sample": "audio/emma-core.wav",
+          "durable_sample_sha256": "e9650aa78776d1d859605400581690d8d4c6fafbb81b9249147a6f9fbdc3742e"
+        },
+        "punctuation": {
+          "runs": [
+            {
+              "run": 1,
+              "wall_seconds": 20.6367,
+              "audio_seconds": 20.272,
+              "wall_per_audio": 1.018,
+              "peak_rss_kib": 925228,
+              "sample_sha256": "93497a7b8d611ce07315ead8662e297bac61919be39bde6b55f2c5e4dcd90cdb",
+              "format": {
+                "programs": [],
+                "streams": [
+                  {
+                    "codec_name": "pcm_s16le",
+                    "sample_rate": "24000",
+                    "channels": 1
+                  }
+                ],
+                "format": {
+                  "duration": "20.272000"
+                }
+              }
+            },
+            {
+              "run": 2,
+              "wall_seconds": 20.3357,
+              "audio_seconds": 20.282,
+              "wall_per_audio": 1.0026,
+              "peak_rss_kib": 920052,
+              "sample_sha256": "25039fcb1b941c2b53bda8edd5fcc2dcb945e460412fbfb54f4aa8ae8e9ed938",
+              "format": {
+                "programs": [],
+                "streams": [
+                  {
+                    "codec_name": "pcm_s16le",
+                    "sample_rate": "24000",
+                    "channels": 1
+                  }
+                ],
+                "format": {
+                  "duration": "20.282000"
+                }
+              }
+            },
+            {
+              "run": 3,
+              "wall_seconds": 19.7557,
+              "audio_seconds": 20.272,
+              "wall_per_audio": 0.9745,
+              "peak_rss_kib": 924920,
+              "sample_sha256": "19d9792623e2fd81df9a471e81d7292f4e850238af1a6163c7bd524a6cd87fd5",
+              "format": {
+                "programs": [],
+                "streams": [
+                  {
+                    "codec_name": "pcm_s16le",
+                    "sample_rate": "24000",
+                    "channels": 1
+                  }
+                ],
+                "format": {
+                  "duration": "20.272000"
+                }
+              }
+            }
+          ],
+          "median_wall_per_audio": 1.0026,
+          "maximum_peak_rss_kib": 925228,
+          "durable_sample": "audio/emma-punctuation.wav",
+          "durable_sample_sha256": "19d9792623e2fd81df9a471e81d7292f4e850238af1a6163c7bd524a6cd87fd5"
+        }
+      }
+    },
+    {
+      "id": "george",
+      "texts": {
+        "core": {
+          "runs": [
+            {
+              "run": 1,
+              "wall_seconds": 21.3668,
+              "audio_seconds": 23.123333,
+              "wall_per_audio": 0.924,
+              "peak_rss_kib": 916284,
+              "sample_sha256": "a4bad2202e9f30190c93dc07503369c5c23a22b65dafb4694a183098189c2aea",
+              "format": {
+                "programs": [],
+                "streams": [
+                  {
+                    "codec_name": "pcm_s16le",
+                    "sample_rate": "24000",
+                    "channels": 1
+                  }
+                ],
+                "format": {
+                  "duration": "23.123333"
+                }
+              }
+            },
+            {
+              "run": 2,
+              "wall_seconds": 21.8813,
+              "audio_seconds": 23.123333,
+              "wall_per_audio": 0.9463,
+              "peak_rss_kib": 921896,
+              "sample_sha256": "636142be873947e82723be771369a646f884d54480e6ea1f5474e496f6a97a88",
+              "format": {
+                "programs": [],
+                "streams": [
+                  {
+                    "codec_name": "pcm_s16le",
+                    "sample_rate": "24000",
+                    "channels": 1
+                  }
+                ],
+                "format": {
+                  "duration": "23.123333"
+                }
+              }
+            },
+            {
+              "run": 3,
+              "wall_seconds": 23.0264,
+              "audio_seconds": 23.123333,
+              "wall_per_audio": 0.9958,
+              "peak_rss_kib": 921792,
+              "sample_sha256": "f8cb1553ab44d0e8a6cb182327c1a07b07d23018eb70d60b5043a37ec3b7021d",
+              "format": {
+                "programs": [],
+                "streams": [
+                  {
+                    "codec_name": "pcm_s16le",
+                    "sample_rate": "24000",
+                    "channels": 1
+                  }
+                ],
+                "format": {
+                  "duration": "23.123333"
+                }
+              }
+            }
+          ],
+          "median_wall_per_audio": 0.9463,
+          "maximum_peak_rss_kib": 921896,
+          "durable_sample": "audio/george-core.wav",
+          "durable_sample_sha256": "f8cb1553ab44d0e8a6cb182327c1a07b07d23018eb70d60b5043a37ec3b7021d"
+        },
+        "punctuation": {
+          "runs": [
+            {
+              "run": 1,
+              "wall_seconds": 21.2462,
+              "audio_seconds": 22.428,
+              "wall_per_audio": 0.9473,
+              "peak_rss_kib": 909776,
+              "sample_sha256": "8851fbec3cae143460dfe5c2bf558619cdba69eaf06170bab3c04c166ae62ebc",
+              "format": {
+                "programs": [],
+                "streams": [
+                  {
+                    "codec_name": "pcm_s16le",
+                    "sample_rate": "24000",
+                    "channels": 1
+                  }
+                ],
+                "format": {
+                  "duration": "22.428000"
+                }
+              }
+            },
+            {
+              "run": 2,
+              "wall_seconds": 21.1875,
+              "audio_seconds": 22.448,
+              "wall_per_audio": 0.9438,
+              "peak_rss_kib": 904680,
+              "sample_sha256": "4b31d97cef2c1bd443fdb040332261a9936fb6f7e149ab041c54f379a09e71ee",
+              "format": {
+                "programs": [],
+                "streams": [
+                  {
+                    "codec_name": "pcm_s16le",
+                    "sample_rate": "24000",
+                    "channels": 1
+                  }
+                ],
+                "format": {
+                  "duration": "22.448000"
+                }
+              }
+            },
+            {
+              "run": 3,
+              "wall_seconds": 20.8793,
+              "audio_seconds": 22.428,
+              "wall_per_audio": 0.9309,
+              "peak_rss_kib": 910028,
+              "sample_sha256": "8de47db2c10bcc336ca087d9c9cf99b0082401866ea5763c182bd38621b6314e",
+              "format": {
+                "programs": [],
+                "streams": [
+                  {
+                    "codec_name": "pcm_s16le",
+                    "sample_rate": "24000",
+                    "channels": 1
+                  }
+                ],
+                "format": {
+                  "duration": "22.428000"
+                }
+              }
+            }
+          ],
+          "median_wall_per_audio": 0.9438,
+          "maximum_peak_rss_kib": 910028,
+          "durable_sample": "audio/george-punctuation.wav",
+          "durable_sample_sha256": "8de47db2c10bcc336ca087d9c9cf99b0082401866ea5763c182bd38621b6314e"
+        }
+      }
+    }
+  ],
+  "memory_limit_bytes": 1000000000,
+  "configurations": {
+    "joe": {
+      "role": "American baseline only",
+      "engine": "piper-tts==1.8.0",
+      "model": "rhasspy/piper-voices/en/en_US/joe/medium",
+      "revision": "cf910fb59f1d79ab3b625a63993a108751c6c25d",
+      "model_sha256": "abf4b998e34045cbd00eaf050de2de620f81ded6eb8b85a24b022a1c2b3f08d2",
+      "settings": {
+        "length_scale": 1.0,
+        "noise_scale": 0.5,
+        "noise_w_scale": 0.333,
+        "sentence_silence": 0.0
+      }
+    },
+    "cori": {
+      "role": "British candidate",
+      "engine": "piper-tts==1.8.0",
+      "model": "rhasspy/piper-voices/en/en_GB/cori/high",
+      "revision": "bae641dcb5a608cff81ccaf7ff018baaca1a33e1",
+      "model_sha256": "470b4dd634c98f8a4850d7626ffc3dfc90774628eeef6605a6dd8f88f30a5903",
+      "settings": {
+        "length_scale": 1.0,
+        "noise_scale": 0.667,
+        "noise_w_scale": 0.8,
+        "sentence_silence": 0.0
+      }
+    },
+    "emma": {
+      "engine": "kokoro-onnx==0.6.1",
+      "model": "full-precision Kokoro v1.0 kokoro-v1.0.onnx",
+      "model_sha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+      "voices_sha256": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d",
+      "role": "British candidate",
+      "settings": {
+        "voice": "bf_emma",
+        "lang": "en-gb",
+        "speed": 1.0,
+        "trim": true,
+        "sentence_pause": 0.25,
+        "clause_pause": 0.1
+      }
+    },
+    "george": {
+      "engine": "kokoro-onnx==0.6.1",
+      "model": "full-precision Kokoro v1.0 kokoro-v1.0.onnx",
+      "model_sha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+      "voices_sha256": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d",
+      "role": "Selected British candidate",
+      "settings": {
+        "voice": "bm_george",
+        "lang": "en-gb",
+        "speed": 1.0,
+        "trim": true,
+        "sentence_pause": 0.25,
+        "clause_pause": 0.1
+      },
+      "voice_identity": "kokoro-en-gb-george-beb0d184"
+    }
+  },
+  "selection": {
+    "candidate": "george",
+    "user_comment": "https://github.com/anton-pershin/vesna/issues/15#issuecomment-7279938249",
+    "result": "I prefer George. It is much better than Joe. It respects punctuation to a certain extent and has acceptable voice dynamics. We can use it.",
+    "claim_limit": "Qualified user acceptance; not a claim of perfect punctuation handling."
+  }
+}

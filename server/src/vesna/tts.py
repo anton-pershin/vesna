@@ -210,6 +210,8 @@ def create_tts_app(settings: Settings, *, engine: SpeechEngine | None = None) ->
     def synthesize(payload: SynthesizeRequest) -> Response:
         if not payload.text.strip():
             raise HTTPException(status_code=422, detail="Text must not be empty.")
+        if len(payload.text) > settings.max_paragraph_chars:
+            raise HTTPException(status_code=422, detail="Text exceeds the configured paragraph limit.")
         try:
             audio = speech_engine.synthesize(payload.text)
         except TtsError as error:

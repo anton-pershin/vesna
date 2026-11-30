@@ -63,7 +63,7 @@ jobs:
       - name: Check Python and deployment syntax
         run: |
           python3 -c "import ast, pathlib; ast.parse(pathlib.Path('scripts/static_server.py').read_text(encoding='utf-8')); ast.parse(pathlib.Path('probe/static_server.py').read_text(encoding='utf-8'))"
-          bash -n deploy/install_joe_model.sh
+          for script in deploy/install_joe_model.sh deploy/install_kokoro_model.sh; do bash -n "$script"; done
 
       - name: Smoke-test deployed module imports
         run: >-

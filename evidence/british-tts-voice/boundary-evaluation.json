@@ -1,0 +1,200 @@
+{
+  "status": "pass",
+  "engine": "vesna-kokoro; kokoro-onnx==0.6.1; onnxruntime==1.31.1; numpy==2.5.5; soundfile==0.13.1",
+  "voice_identity": "kokoro-en-gb-george-beb0d184",
+  "voice": "bm_george",
+  "model": "full-precision Kokoro v1.0",
+  "model_sha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+  "voices_sha256": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d",
+  "settings": {
+    "lang": "en-gb",
+    "speed": 1.0,
+    "trim": true,
+    "sentence_pause": 0.25,
+    "clause_pause": 0.1,
+    "max_input_chars": 4000,
+    "max_chunk_characters": 150,
+    "session": "default Kokoro CPU session"
+  },
+  "input": {
+    "path": "boundary-text.txt",
+    "characters": 3999,
+    "sha256": "9f774fb05a923772cd49141c9f2775cbd4b9674ba31aad11c22b700c1092e69a"
+  },
+  "limits": {
+    "peak_rss_bytes": 1000000000,
+    "wall_seconds": 600,
+    "wav_bytes": 25000000
+  },
+  "final_locked_entry_point": {
+    "wall_seconds": 156.52,
+    "audio_seconds": 266.78325,
+    "wall_per_audio": 0.5867,
+    "wav_bytes": 12805640,
+    "peak_rss_kib": 872852,
+    "peak_rss_bytes": 893800448,
+    "output_sha256": "f5b2eb89ecf995c61bb8b9141a13c8c2497a0b1d05ce8444adc8c65a08241d6e",
+    "format": {
+      "programs": [],
+      "streams": [
+        {
+          "codec_name": "pcm_s16le",
+          "sample_rate": "24000",
+          "channels": 1
+        }
+      ],
+      "format": {
+        "duration": "266.783250",
+        "size": "12805640"
+      }
+    },
+    "memory_pass": true,
+    "time_pass": true,
+    "wav_size_pass": true
+  },
+  "margin_to_1gb_bytes": 106199552,
+  "sequential_no_concurrent_tts": true,
+  "attempts": [
+    {
+      "wall_seconds": 180.4,
+      "audio_seconds": 244.309958,
+      "wall_per_audio": 0.7384,
+      "wav_bytes": 11726922,
+      "peak_rss_kib": 1432284,
+      "peak_rss_bytes": 1466658816,
+      "output_sha256": "6c7e68be6275c653d8423259c931df2351b38712409c17a106bcae16617b3b00",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "244.309958",
+          "size": "11726922"
+        }
+      },
+      "name": "unchunked",
+      "max_chunk_characters": null,
+      "session": "default",
+      "decision": "fail memory",
+      "memory_pass": false
+    },
+    {
+      "wall_seconds": 132.79,
+      "audio_seconds": 241.791208,
+      "wall_per_audio": 0.5492,
+      "wav_bytes": 11606022,
+      "peak_rss_kib": 979768,
+      "peak_rss_bytes": 1003282432,
+      "output_sha256": "ed685d70d704bfd68ad54f44b3ea02d21b266a323777ec41494196d87648b81b",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "241.791208",
+          "size": "11606022"
+        }
+      },
+      "name": "chunked-400",
+      "max_chunk_characters": 400,
+      "session": "default",
+      "decision": "fail memory",
+      "memory_pass": false
+    },
+    {
+      "wall_seconds": 192.91,
+      "audio_seconds": 241.791208,
+      "wall_per_audio": 0.7978,
+      "wav_bytes": 11606022,
+      "peak_rss_kib": 1330604,
+      "peak_rss_bytes": 1362538496,
+      "output_sha256": "32ad435a06a2936ba53f0fa106e49bfb2c6e119146f3caa8a550f8e75cd742d0",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "241.791208",
+          "size": "11606022"
+        }
+      },
+      "name": "custom-session-400",
+      "max_chunk_characters": 400,
+      "session": "four intra-op threads; one inter-op thread; CPU arena and memory pattern disabled",
+      "decision": "fail memory and slower",
+      "memory_pass": false
+    },
+    {
+      "wall_seconds": 165.78,
+      "audio_seconds": 260.825958,
+      "wall_per_audio": 0.6356,
+      "wav_bytes": 12519690,
+      "peak_rss_kib": 981420,
+      "peak_rss_bytes": 1004974080,
+      "output_sha256": "3a520b337b933d03fd9edba957f063ec897238788939313aab48a3d4100c8709",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "260.825958",
+          "size": "12519690"
+        }
+      },
+      "name": "chunked-250",
+      "max_chunk_characters": 250,
+      "session": "default",
+      "decision": "fail memory",
+      "memory_pass": false
+    },
+    {
+      "wall_seconds": 169.91,
+      "audio_seconds": 266.804583,
+      "wall_per_audio": 0.6368,
+      "wav_bytes": 12806664,
+      "peak_rss_kib": 872604,
+      "peak_rss_bytes": 893546496,
+      "output_sha256": "bb7bdf4ad8fd8c24153ea1c94425e5b312e2cb14d38f36cec4ec4f481a352aeb",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "266.804583",
+          "size": "12806664"
+        }
+      },
+      "name": "chunked-150",
+      "max_chunk_characters": 150,
+      "session": "default",
+      "decision": "pass",
+      "memory_pass": true
+    }
+  ],
+  "scope_limit": "Recorded boundary text and sequential execution only; not a guarantee for arbitrary text or concurrent requests."
+}

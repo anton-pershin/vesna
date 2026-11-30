@@ -1,0 +1,57 @@
+{
+  "status": "pass",
+  "voice_identity": "kokoro-en-gb-george-beb0d184",
+  "max_chunk_characters": 150,
+  "samples": {
+    "core": {
+      "wall_seconds": 13.83,
+      "audio_seconds": 24.905333,
+      "wall_per_audio": 0.5553,
+      "wav_bytes": 1195500,
+      "peak_rss_kib": 683104,
+      "peak_rss_bytes": 699498496,
+      "output_sha256": "816b0f4d5585271f99a7fa2596e6a46231598709abbf1592e2e222134fb149e6",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "24.905333",
+          "size": "1195500"
+        }
+      },
+      "sample_path": "audio/george-core-command.wav",
+      "existing_wav_validator": "pass"
+    },
+    "punctuation": {
+      "wall_seconds": 17.95,
+      "audio_seconds": 24.928667,
+      "wall_per_audio": 0.7201,
+      "wav_bytes": 1196620,
+      "peak_rss_kib": 687572,
+      "peak_rss_bytes": 704073728,
+      "output_sha256": "314ff88431b7874b6a6a2207b2e41fcbbdb81ac6f23b86df0e9f30ebf7971c0e",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "24.928667",
+          "size": "1196620"
+        }
+      },
+      "sample_path": "audio/george-punctuation-command.wav",
+      "existing_wav_validator": "pass"
+    }
+  }
+}

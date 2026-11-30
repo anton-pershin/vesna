@@ -1,0 +1,198 @@
+"""Deterministic tests for the bounded local Kokoro command."""
+
+from __future__ import annotations
+
+from pathlib import Path
+import wave
+
+import numpy as np
+import pytest
+
+from vesna.kokoro_main import MAX_CHUNK_CHARS, MAX_INPUT_CHARS, main
+
+
+class FakeKokoro:
+    def __init__(self, model: str, voices: str, *, sample, sample_rate: int = 24000, calls=None):
+        self.model = model
+        self.voices = voices
+        self.sample = sample
+        self.sample_rate = sample_rate
+        self.calls = calls if calls is not None else []
+
+    def create(self, text: str, **kwargs):
+        self.calls.append((text, kwargs))
+        return self.sample.copy(), self.sample_rate
+
+
+def arguments(input_path, output_path, tmp_path, *extra):
+    return [
+        "--model", str(tmp_path / "model.onnx"),
+        "--voices", str(tmp_path / "voices.bin"),
+        "--voice", "bm_george",
+        "--input", str(input_path),
+        "--output", str(output_path),
+        *extra,
+    ]
+
+
+def test_selected_george_settings_and_pcm_wav(tmp_path):
+    input_path = tmp_path / "input.txt"
+    output_path = tmp_path / "output.wav"
+    input_path.write_text("Vesna, ready? Yes—clearly!", encoding="utf-8")
+    engine = FakeKokoro("unused", "unused", sample=np.array([0.0, 0.25, -0.25, 0.0], dtype=np.float32))
+
+    def factory(model, voices):
+        return FakeKokoro(model, voices, sample=engine.sample, calls=engine.calls)
+
+    argv = arguments(input_path, output_path, tmp_path)
+    main(argv, engine_factory=factory)
+
+    assert len(engine.calls) == 1
+    text, settings = engine.calls[0]
+    assert text == "Vesna, ready? Yes—clearly!"
+    assert settings == {
+        "voice": "bm_george",
+        "speed": 1.0,
+        "lang": "en-gb",
+        "trim": True,
+        "sentence_pause": 0.25,
+        "clause_pause": 0.1,
+    }
+    assert text not in argv
+    with wave.open(str(output_path), "rb") as wav:
+        assert wav.getnchannels() == 1
+        assert wav.getframerate() == 24000
+        assert wav.getsampwidth() == 2
+        assert wav.getnframes() == 4
+
+
+@pytest.mark.parametrize(
+    "relative",
+    [
+        "evidence/british-tts-voice/voice-sample-text.txt",
+        "evidence/british-tts-voice/punctuation-sample-text.txt",
+    ],
+)
+def test_matched_listening_texts_keep_bounded_ordered_chunks(tmp_path, relative):
+    root = Path(__file__).parents[2]
+    input_path = tmp_path / "input.txt"
+    output_path = tmp_path / "output.wav"
+    source = (root / relative).read_text(encoding="utf-8")
+    input_path.write_text(source, encoding="utf-8")
+    engine = FakeKokoro("model", "voices", sample=np.ones(2, dtype=np.float32))
+
+    main(arguments(input_path, output_path, tmp_path), engine_factory=lambda *_: engine)
+
+    assert all(len(chunk) <= MAX_CHUNK_CHARS for chunk, _ in engine.calls)
+    normalized_source = " ".join(source.split())
+    normalized_spoken = " ".join(" ".join(chunk for chunk, _ in engine.calls).split())
+    assert normalized_spoken == normalized_source
+
+
+def test_long_input_uses_bounded_chunks_without_losing_words(tmp_path):
+    input_path = tmp_path / "input.txt"
+    output_path = tmp_path / "output.wav"
+    text = " ".join(f"Sentence {index} has a clear pause." for index in range(100))
+    input_path.write_text(text, encoding="utf-8")
+    engine = FakeKokoro("model", "voices", sample=np.ones(8, dtype=np.float32) * 0.1)
+
+    main(arguments(input_path, output_path, tmp_path), engine_factory=lambda *_: engine)
+
+    assert len(engine.calls) > 1
+    assert all(len(chunk) <= MAX_CHUNK_CHARS for chunk, _ in engine.calls)
+    normalized_source = " ".join(text.split())
+    normalized_spoken = " ".join(" ".join(chunk for chunk, _ in engine.calls).split())
+    assert normalized_spoken == normalized_source
+    with wave.open(str(output_path), "rb") as wav:
+        assert wav.getnframes() == 8 * len(engine.calls)
+
+
+def test_long_unbroken_input_still_respects_chunk_limit(tmp_path):
+    input_path = tmp_path / "input.txt"
+    output_path = tmp_path / "output.wav"
+    input_path.write_text("x" * MAX_INPUT_CHARS, encoding="utf-8")
+    engine = FakeKokoro("model", "voices", sample=np.ones(2, dtype=np.float32))
+
+    main(arguments(input_path, output_path, tmp_path), engine_factory=lambda *_: engine)
+
+    assert len(engine.calls) == (MAX_INPUT_CHARS + MAX_CHUNK_CHARS - 1) // MAX_CHUNK_CHARS
+    assert all(len(chunk) == MAX_CHUNK_CHARS for chunk, _ in engine.calls[:-1])
+    assert len(engine.calls[-1][0]) == MAX_INPUT_CHARS % MAX_CHUNK_CHARS
+
+
+@pytest.mark.parametrize("text", ["", " \n\t", "x" * (MAX_INPUT_CHARS + 1)])
+def test_empty_or_over_limit_input_fails_before_model_load(tmp_path, text):
+    input_path = tmp_path / "input.txt"
+    output_path = tmp_path / "output.wav"
+    input_path.write_text(text, encoding="utf-8")
+    called = False
+
+    def factory(*_):
+        nonlocal called
+        called = True
+        raise AssertionError("model must not load")
+
+    with pytest.raises(SystemExit) as failure:
+        main(arguments(input_path, output_path, tmp_path), engine_factory=factory)
+    assert failure.value.code == 1
+    assert called is False
+    assert not output_path.exists()
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        ("--speed", "0.4"),
+        ("--speed", "2.1"),
+        ("--sentence-pause", "-0.1"),
+        ("--sentence-pause", "10.1"),
+        ("--clause-pause", "-0.1"),
+        ("--clause-pause", "10.1"),
+        ("--max-input-chars", "0"),
+        ("--max-input-chars", str(MAX_INPUT_CHARS + 1)),
+    ],
+)
+def test_invalid_engine_settings_fail(tmp_path, extra):
+    input_path = tmp_path / "input.txt"
+    output_path = tmp_path / "output.wav"
+    input_path.write_text("Controlled text.", encoding="utf-8")
+
+    with pytest.raises(SystemExit) as failure:
+        main(arguments(input_path, output_path, tmp_path, *extra), engine_factory=lambda *_: None)
+    assert failure.value.code == 1
+    assert not output_path.exists()
+
+
+@pytest.mark.parametrize(
+    "sample,sample_rate",
+    [
+        (np.array([], dtype=np.float32), 24000),
+        (np.array([0.0, np.nan], dtype=np.float32), 24000),
+        (np.array([0.0, np.inf], dtype=np.float32), 24000),
+        (np.zeros((2, 1), dtype=np.float32), 24000),
+        (np.zeros(2, dtype=np.float32), 22050),
+    ],
+)
+def test_invalid_engine_audio_fails(tmp_path, sample, sample_rate):
+    input_path = tmp_path / "input.txt"
+    output_path = tmp_path / "output.wav"
+    input_path.write_text("Controlled text.", encoding="utf-8")
+    engine = FakeKokoro("model", "voices", sample=sample, sample_rate=sample_rate)
+
+    with pytest.raises(SystemExit) as failure:
+        main(arguments(input_path, output_path, tmp_path), engine_factory=lambda *_: engine)
+    assert failure.value.code == 1
+
+
+def test_engine_exception_is_a_nonzero_command_failure(tmp_path):
+    input_path = tmp_path / "input.txt"
+    output_path = tmp_path / "output.wav"
+    input_path.write_text("Controlled text.", encoding="utf-8")
+
+    class BrokenEngine:
+        def create(self, *_args, **_kwargs):
+            raise RuntimeError("injected engine failure")
+
+    with pytest.raises(SystemExit) as failure:
+        main(arguments(input_path, output_path, tmp_path), engine_factory=lambda *_: BrokenEngine())
+    assert failure.value.code == 1

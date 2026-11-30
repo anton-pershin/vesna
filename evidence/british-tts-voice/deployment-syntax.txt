@@ -1,0 +1,3 @@
+Installer checks: `bash -n deploy/install_joe_model.sh` and `bash -n deploy/install_kokoro_model.sh` — pass.
+Systemd check: copied units to a controlled workspace directory, replaced only WorkingDirectory and ExecStart with existing workspace paths, and ran `systemd-analyze verify` on all three units — pass.
+The direct /opt/vesna executable check was not applicable because this worktree is not an installed /opt deployment. The isolated check verifies unit syntax and executable paths without modifying the host.

@@ -10,7 +10,7 @@ One development machine runs three processes:
 
 - `vesna-api`: FastAPI static shell, authentication, library, jobs, safe item deletion, source data, and authenticated audio byte ranges.
 - `vesna-worker`: one durable preparation worker using SQLite, private filesystem artifacts, comourat article extraction, Markdown text extraction, and FFmpeg assembly.
-- `vesna-tts`: a loopback-only adapter for the selected local Piper voice.
+- `vesna-tts`: a loopback-only adapter for the selected local Kokoro v1.0 `bm_george` British voice.
 
 The phone reaches only the API through a temporary Cloudflare Quick Tunnel HTTPS origin. TTS listens only on loopback and is never exposed through the tunnel. See [`deploy/README.md`](deploy/README.md) for installation and operation.
 
@@ -68,5 +68,6 @@ See [`server/README.md`](server/README.md) for process commands, environment var
 - M3: [`evidence/first-usable-listening-application/`](evidence/first-usable-listening-application/)
 - M4: [`evidence/practical-mobile-interface/`](evidence/practical-mobile-interface/)
 - Issue #13 offline downloads: [`evidence/offline-library-and-playback/`](evidence/offline-library-and-playback/)
+- Issue #15 British voice: [`evidence/british-tts-voice/`](evidence/british-tts-voice/)
 
 Do not commit passwords, password hashes, session cookies, private TTS addresses, models, runtime data, or unintended private content.
