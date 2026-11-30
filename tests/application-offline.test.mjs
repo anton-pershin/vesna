@@ -234,6 +234,44 @@ test('a download completing after a refresh derives state from the latest server
   assert.equal(controller.selected.item.download.version, 'version-1');
 });
 
+test('an interrupted replacement can reopen the original download in the same offline session', async () => {
+  let networkAvailable = true;
+  const current = ready({ version: 'version-2', download: undefined });
+  const original = ready({
+    version: 'version-1',
+    download: { status: 'ready', version: 'version-1', persistent: true },
+  });
+  const controller = new ApplicationController({
+    api: api({
+      listItems: async () => [current],
+      getItem: async () => {
+        if (!networkAvailable) throw new TypeError('Failed to fetch');
+        return { item: current, paragraphs: [], source_available: false };
+      },
+    }),
+    downloads: downloads({
+      reconcile: async (items) => items.map((item) => ({
+        ...item,
+        download: { status: 'update-available', version: 'version-1', persistent: true },
+      })),
+      download: async () => { throw new TypeError('Failed to fetch'); },
+      list: async () => [original],
+      get: async () => ({ item: original, paragraphs: [], source_available: false }),
+    }),
+  });
+  await controller.restoreSession();
+  await controller.openItem('item-1');
+  await assert.rejects(controller.downloadItem('item-1'), /Failed to fetch/);
+  controller.closeItem();
+  networkAvailable = false;
+  const detail = await controller.openItem('item-1');
+  assert.equal(controller.offline, true);
+  assert.equal(detail.item.version, 'version-1');
+  assert.equal(controller.selected.item.version, 'version-1');
+  assert.equal(controller.selected.source_available, false);
+  assert.equal(controller.error, null);
+});
+
 test('a failed replacement retains the earlier downloaded version and removal metadata', async () => {
   const current = ready({ version: 'version-2', download: undefined });
   const downloadedAt = '2026-11-27T00:00:00.000Z';

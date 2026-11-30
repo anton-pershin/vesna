@@ -31,7 +31,7 @@ Download the authenticated version manifest, listening text, complete audio, and
 
 **FR3. Offline library and startup**
 
-When the initial session request fails because the network is unavailable, read the published device index and show its downloaded items. Do not require a password, server session, authentication response, or online library response. A server `401` response remains an online authentication requirement and must not be reinterpreted as offline access. If no usable downloads exist, explain that the user must connect and sign in. If an index entry has missing resources, report the lost download and do not mark it offline-ready.
+When the initial session request or an online item-detail request fails because the network is unavailable, read the published device index and show its downloaded items. For the item-detail case, enter offline mode and then open the requested item if its downloaded version exists. Do not require a password, server session, authentication response, or online library response. A server `401` response remains an online authentication requirement and must not be reinterpreted as offline access. If no usable downloads exist, explain that the user must connect and sign in. If an index entry has missing resources, report the lost download and do not mark it offline-ready.
 
 **FR4. Offline reader and playback**
 
@@ -92,6 +92,7 @@ Covers FR2, FR5, NFR2, and NFR3.
 Covers FR3–FR4, NFR1, NFR4, and NFR5.
 
 - With at least one complete download, disable networking, fully close the browser or PWA, and reopen the installed application from the same origin. No password or server session is required.
+- After an interrupted replacement, reopening the original item in that same application session also enters offline mode and opens the original downloaded version without a server item-detail request.
 - The library contains the downloaded item and identifies offline mode. Network-only content input and server mutations are unavailable.
 - The reader loads downloaded text and audio. Real Chromium verifies play/pause, seeking, selected paragraph, previous/next, speed, highlighting, automatic scrolling, and saved position and speed after another offline reopen.
 - Cached audio serves correct `200`, `206`, and `416` behavior. No request depends on the server.
@@ -207,7 +208,7 @@ flowchart TD
   Match -->|no| Network[Normal authenticated network request]
 ```
 
-Only network failures enter offline startup. An online `401` does not unlock local content. Online refresh reconciles local state with the authenticated server library. A per-item mutation revision makes refresh rerun reconciliation if a download completes or is removed during network waits; download completion also compares its device version with the latest server version. Offline item details use index metadata and omit original-source availability; the existing `loadPrepared` path then requests text, timings, and audio through the worker.
+Only network failures enter offline startup or same-session item recovery. A failed online item-detail request uses the same local-index path and reopens the requested download when available. An online `401` does not unlock local content. Online refresh reconciles local state with the authenticated server library. A per-item mutation revision makes refresh rerun reconciliation if a download completes or is removed during network waits; download completion also compares its device version with the latest server version. Offline item details use index metadata and omit original-source availability; the existing `loadPrepared` path then requests text, timings, and audio through the worker.
 
 The worker handles only GET URLs recorded in an exact published item entry. Download requests carry a dedicated bypass header and `cache: no-store`, so replacement downloads cannot read an earlier published response. All other API requests, source content, mutations, and cross-origin requests continue to bypass offline retrieval. Shell navigation remains network-first with cached fallback. Shell activation deletes only old `vesna-app-shell-` caches and never item or index caches.
 

@@ -253,6 +253,15 @@ export class ApplicationController {
       return detail;
     } catch (error) {
       if (sequence !== this.openSequence || generation !== this.operationGeneration) return null;
+      if (this.authenticated && !this.offline && this.downloads && isNetworkFailure(error)) {
+        const recovered = await this.restoreOffline();
+        if (!recovered) return null;
+        if (this.items.some((item) => item.id === itemId)) return this.openItem(itemId);
+        this.pendingOpenItemId = null;
+        this.error = 'This item is not downloaded on this device. Connect to the Internet to open it.';
+        this.emit('item-error');
+        return null;
+      }
       this.pendingOpenItemId = null;
       this.handleError(error, 'item-error');
       throw error;

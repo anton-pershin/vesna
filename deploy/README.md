@@ -146,6 +146,8 @@ node deploy/browser_offline_check.cjs
 
 Keep `VESNA_PASSWORD` in the environment without logging it. The runner deletes only its temporary browser profile; it does not delete the server item. Its JSON result contains no password, cookie, item identifier, or private source content. This explicit check is not part of deterministic CI and does not replace the target-phone procedure.
 
+For the same-session interrupted-replacement check, set `VESNA_REPLACEMENT_SCRIPT` to `server/replacement_fixture.py` and `VESNA_REPLACEMENT_PYTHON` to the deployment Python. After the standard workflow, the runner downloads the original again, prepares the replacement, starts the update, and verifies that a failed update can reopen the original download without leaving the browser session. For a disposable loopback fixture only, `VESNA_REPLACEMENT_SERVER_PID` may identify the temporary API process to stop immediately after the update action. Do not set that variable for a real deployment; use an actual network-disabled run instead. Intentional interruption failures are separated from unexpected prepared-request failures, and item paths are redacted in the result.
+
 ## Controlled replacement fixture
 
 For the issue #13 phone replacement check, `server/replacement_fixture.py` prepares a second version of one existing Markdown test item without adding an application API or UI operation. Use only a controlled test item and stop the regular worker first. See `evidence/offline-library-and-playback/README.md` for the exact operator and phone procedure. The script uses the existing worker/TTS configuration, retains the previous version, and prints no item or version identifiers.

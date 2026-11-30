@@ -1,5 +1,6 @@
 /* Explicit real-Chromium check for issue #13. Requires a prepared sample item. */
 const fs = require('node:fs');
+const { execFileSync } = require('node:child_process');
 const playwright = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
 const origin = process.env.VESNA_PUBLIC_ORIGIN;
@@ -9,6 +10,9 @@ const title = process.env.VESNA_SAMPLE_TITLE || 'offline-sample';
 const profile = process.env.VESNA_OFFLINE_PROFILE || '/tmp/vesna-offline-browser-profile';
 const output = process.env.VESNA_OFFLINE_RESULT || '/tmp/vesna-offline-browser-result.json';
 const executablePath = process.env.CHROMIUM_EXECUTABLE;
+const replacementScript = process.env.VESNA_REPLACEMENT_SCRIPT;
+const replacementPython = process.env.VESNA_REPLACEMENT_PYTHON || 'python3';
+const replacementServerPid = process.env.VESNA_REPLACEMENT_SERVER_PID;
 
 function check(value, message) {
   if (!value) throw new Error(message);
@@ -32,6 +36,7 @@ function check(value, message) {
   let page;
   const failures = [];
   const browserErrors = [];
+  let intentionalInterruption = false;
   try {
     async function launch(offline = false) {
       context = await playwright.chromium.launchPersistentContext(profile, { ...options, offline });
@@ -43,7 +48,13 @@ function check(value, message) {
       });
       page.on('requestfailed', (request) => {
         const path = new URL(request.url()).pathname;
-        failures.push({ offline, path, error: request.failure()?.errorText });
+        const prepared = path.includes('/versions/');
+        const publicPath = path.startsWith('/api/items/') ? '/api/items/{private}' : path;
+        if (offline && prepared && intentionalInterruption) {
+          result.replacement_same_session.interruptedResourceRequests += 1;
+        } else {
+          failures.push({ offline, path: publicPath, prepared, error: request.failure()?.errorText });
+        }
       });
       return page;
     }
@@ -186,10 +197,50 @@ function check(value, message) {
     await page.locator('#library-view').waitFor({ state: 'visible' });
     check(await page.getByRole('button', { name: `Open ${title}`, exact: true }).count() === 1, 'Removal deleted the server item');
     result.online_after_removal = { serverItemPreserved: true };
+    if (replacementScript) {
+      await openSample(page);
+      await page.locator('#download-item').click();
+      await page.waitForFunction(() => (
+        document.querySelector('#download-status').textContent.includes('Available offline')
+      ), null, { timeout: 60000 });
+      const originalAudioPath = await page.locator('#audio').evaluate((audio) => new URL(audio.src).pathname);
+      execFileSync(replacementPython, [replacementScript, '--title', title], { stdio: 'pipe' });
+      await page.locator('#close-item').click();
+      await page.locator('#refresh').click();
+      await openSample(page);
+      const replacementAudioPath = await page.locator('#audio').evaluate((audio) => new URL(audio.src).pathname);
+      check(originalAudioPath !== replacementAudioPath, 'The controlled fixture did not publish a different version');
+      check((await page.locator('#download-item').textContent()).includes('Download offline update'), 'Offline update action is missing');
+      result.replacement_same_session = { updateOffered: true, interruptedResourceRequests: 0 };
+      intentionalInterruption = true;
+      await page.locator('#download-item').click();
+      if (replacementServerPid) {
+        check(/^\d+$/.test(replacementServerPid), 'Replacement server PID must be numeric');
+        process.kill(Number(replacementServerPid), 'SIGTERM');
+      }
+      await context.setOffline(true);
+      await page.waitForFunction(() => document.querySelector('#app-error').textContent.includes('Download failed'));
+      await page.locator('#close-item').click();
+      await openSample(page);
+      const restoredAudioPath = await page.locator('#audio').evaluate((audio) => new URL(audio.src).pathname);
+      check(restoredAudioPath === originalAudioPath, 'Same-session reader did not restore the original downloaded version');
+      check((await page.locator('#app-status').textContent()).includes('Offline mode'), 'Same-session reader did not enter offline mode');
+      check(!(await page.locator('#app-error').textContent()).includes('Failed to fetch'), 'Same-session reader retained the network error');
+      await page.getByRole('button', { name: 'Play', exact: true }).click();
+      await page.waitForTimeout(150);
+      await page.getByRole('button', { name: 'Pause', exact: true }).click();
+      result.replacement_same_session = {
+        ...result.replacement_same_session,
+        interrupted: true,
+        originalReaderRestored: true,
+        originalPlaybackWorked: true,
+      };
+      intentionalInterruption = false;
+    }
     await context.close();
     context = null;
 
-    result.failed_prepared_requests = failures.filter((entry) => entry.offline && entry.path.includes('/versions/'));
+    result.failed_prepared_requests = failures.filter((entry) => entry.offline && entry.prepared);
     check(result.failed_prepared_requests.length === 0, 'A prepared request failed offline');
     result.failed_request_paths = [...new Set(failures.map((entry) => entry.path))].filter((path) => !path.includes('/versions/'));
   } catch (error) {
