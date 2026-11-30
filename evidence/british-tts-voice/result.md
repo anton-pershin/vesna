@@ -1,6 +1,6 @@
 # Issue #15 implementation result
 
-**Implementation and local-verification revision**: `__IMPLEMENTATION_COMMIT__`
+**Implementation and local-verification revision**: `a6449bb29b43a02d525e519536a954e7ca835c45`
 
 **Result**: all spec 15 local acceptance checks pass. Hosted CI and independent review remain required before integration. There is no separate validation subproject, so full validation is not applicable.
 
