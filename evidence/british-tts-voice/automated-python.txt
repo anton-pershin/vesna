@@ -8,19 +8,20 @@ rootdir: /home/tony/reps/github/anton-pershin/gerry-please/.gerry-stage3/worktre
 configfile: pyproject.toml
 plugins: logfire-sdk-5.5.0, anyio-4.16.0, asyncio-1.4.1.post1, platformdirs-4.14.5
 asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
-collected 223 items
+collected 226 items
 
-server/tests/test_audio.py ..........                                    [  4%]
+server/tests/test_application_live_checks.py ..                          [  0%]
+server/tests/test_audio.py ..........                                    [  5%]
 server/tests/test_auth_api.py ............................               [ 17%]
-server/tests/test_british_voice_evidence.py ....                         [ 18%]
-server/tests/test_build.py ..                                            [ 19%]
-server/tests/test_comourat_integration.py .........................      [ 30%]
-server/tests/test_config.py .......                                      [ 34%]
-server/tests/test_deletion.py ..............                             [ 40%]
+server/tests/test_british_voice_evidence.py ....                         [ 19%]
+server/tests/test_build.py ..                                            [ 20%]
+server/tests/test_comourat_integration.py .........................      [ 31%]
+server/tests/test_config.py ........                                     [ 34%]
+server/tests/test_deletion.py ..............                             [ 41%]
 server/tests/test_deletion_races.py ......                               [ 43%]
-server/tests/test_e2e.py ..                                              [ 43%]
-server/tests/test_inputs_api.py .................................        [ 58%]
-server/tests/test_kokoro_main.py ......................                  [ 68%]
+server/tests/test_e2e.py ..                                              [ 44%]
+server/tests/test_inputs_api.py .................................        [ 59%]
+server/tests/test_kokoro_main.py ......................                  [ 69%]
 server/tests/test_live_config.py ......                                  [ 71%]
 server/tests/test_offline_manifest.py .......                            [ 74%]
 server/tests/test_ranges.py ..............                               [ 80%]
@@ -30,4 +31,4 @@ server/tests/test_source_live_checks.py ..                               [ 84%]
 server/tests/test_tts.py ..................                              [ 92%]
 server/tests/test_worker.py .................                            [100%]
 
-============================= 223 passed in 34.10s =============================
+============================= 226 passed in 34.50s =============================

@@ -36,10 +36,12 @@ Use a clean checkout at `/opt/vesna`:
 ```sh
 sudo git clone https://github.com/anton-pershin/vesna.git /opt/vesna
 cd /opt/vesna
-git checkout main
+git checkout 069e6146f4b870ace83881b99e4da82ec0dacd54
 UV_PROJECT_ENVIRONMENT=/opt/vesna/venv uv sync --project server --extra tts --locked
 bash deploy/install_kokoro_model.sh
 ```
+
+The checkout is pinned to the reviewed issue #15 implementation. Do not substitute a moving branch when reproducing this evidence. Record a different reviewed commit explicitly if you deploy a later revision.
 
 The model script downloads only public HTTPS files from pinned locations and verifies SHA-256 for the ONNX model, voice table, upstream model card, voice information, and Apache-2.0 license before installation. Keep all five files together under `/opt/vesna/models/kokoro`. Do not commit the downloaded assets. Synthesis uses no network service.
 
@@ -122,11 +124,12 @@ npm install --prefix /tmp/vesna-browser playwright@1.56.1
 /tmp/vesna-browser/node_modules/.bin/playwright install chromium
 ```
 
-After the live source runner has prepared `sample.markdown`, run:
+After the live source runner has prepared `live-sample.markdown`, run:
 
 ```sh
 export PLAYWRIGHT_MODULE=/tmp/vesna-browser/node_modules/playwright
 export VESNA_PUBLIC_ORIGIN=https://TEMPORARY_ORIGIN
+export VESNA_SAMPLE_TITLE=live-sample
 export VESNA_BROWSER_RESULT=/tmp/vesna-browser-result.json
 node /opt/vesna/deploy/browser_live_check.cjs
 ```

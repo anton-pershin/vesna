@@ -58,7 +58,7 @@ Use controlled fake Kokoro objects and temporary files. Verify exact R1 engine a
 
 **T2. Deployment and dependency contract tests**
 
-Inspect the versioned project and environment examples. Assert the `vesna-kokoro` entry point and locked TTS dependencies; assert the George model/voice paths and voice identity; assert matching 4,000-character API, worker, private-TTS, and engine bounds; assert matching 600-second engine and worker deadlines; assert the 900-second worker lease and unchanged 25,000,000-byte limit; and assert no selected example still invokes Piper or Joe. Run shell syntax checks for the installer and service definitions. Cover R1–R4 and R6.
+Inspect the versioned project and environment examples. Assert the `vesna-kokoro` entry point and locked TTS dependencies; assert the George model/voice paths and voice identity; assert matching 4,000-character API, worker, private-TTS, and engine bounds; assert matching 600-second engine and worker deadlines; assert the 900-second worker lease and unchanged 25,000,000-byte limit; and assert no selected example still invokes Piper or Joe. Assert that clean-checkout instructions select the exact reviewed implementation revision and that the live-runner and Chromium instructions use the same `live-sample` title. Run shell syntax checks for the installer and service definitions. Cover R1–R4 and R6.
 
 **T3. Existing compatibility regression tests**
 

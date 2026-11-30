@@ -72,6 +72,17 @@ def test_final_boundary_and_command_samples_pass_all_limits():
         assert item["format"]["streams"][0]["sample_rate"] == "24000"
         assert item["format"]["streams"][0]["channels"] == 1
         assert sha256(EVIDENCE / item["sample_path"]) == item["output_sha256"]
+    generic = command["generic_command_adapter"]
+    assert generic["status"] == "pass"
+    assert generic["class"] == "vesna.tts.CommandSpeechEngine"
+    assert generic["timeout_seconds"] == 600
+    assert generic["max_output_bytes"] == 25_000_000
+    assert set(generic["samples"]) == {"core", "punctuation"}
+    for item in generic["samples"].values():
+        assert item["existing_wav_validator"] == "pass"
+        assert item["format"]["streams"][0]["sample_rate"] == "24000"
+        assert item["format"]["streams"][0]["channels"] == 1
+        assert sha256(EVIDENCE / item["sample_path"]) == item["output_sha256"]
 
 
 def test_real_article_and_markdown_used_verified_george_manifests():

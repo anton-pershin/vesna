@@ -138,6 +138,15 @@ def test_kokoro_installer_pins_and_verifies_every_asset():
     assert "http://" not in installer
 
 
+def test_deployment_guide_pins_reviewed_revision_and_browser_sample():
+    root = Path(__file__).parents[2]
+    guide = (root / "deploy" / "README.md").read_text(encoding="utf-8")
+    assert "git checkout 069e6146f4b870ace83881b99e4da82ec0dacd54" in guide
+    assert "git checkout main" not in guide
+    assert "export VESNA_SAMPLE_TITLE=live-sample" in guide
+    assert "After the live source runner has prepared `live-sample.markdown`" in guide
+
+
 def test_comourat_pin_is_unchanged():
     root = Path(__file__).parents[2]
     with (root / "server" / "pyproject.toml").open("rb") as source:

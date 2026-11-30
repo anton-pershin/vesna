@@ -48,7 +48,16 @@ The candidate samples above used the original unchunked evaluation command. The 
 | Core | `audio/george-core-command.wav` | 13.83 | 24.905333 | 0.5553 | 699,498,496 bytes | `816b0f4d5585271f99a7fa2596e6a46231598709abbf1592e2e222134fb149e6` |
 | Punctuation | `audio/george-punctuation-command.wav` | 17.95 | 24.928667 | 0.7201 | 704,073,728 bytes | `314ff88431b7874b6a6a2207b2e41fcbbdb81ac6f23b86df0e9f30ebf7971c0e` |
 
-Both passed the existing Vesna WAV validator. `command-adapter-evaluation.json` contains formats and complete measurements. These samples document the final chunking path; they do not change the user's recorded selection into a claim of new subjective superiority.
+Both direct samples passed the existing Vesna WAV validator. `command-adapter-evaluation.json` contains formats and complete measurements. These samples document the final chunking path; they do not change the user's recorded selection into a claim of new subjective superiority.
+
+The same two matched texts also passed through the real generic `CommandSpeechEngine`, including its 600-second deadline, 25,000,000-byte output bound, and existing WAV validator:
+
+| Text | Generic-adapter sample | Wall seconds | Audio seconds | Ratio | Peak RSS | SHA-256 |
+|---|---|---:|---:|---:|---:|---|
+| Core | `audio/george-core-generic.wav` | 14.10 | 24.905333 | 0.5661 | 694,308,864 bytes | `3e72d0c0c29d58c1b2a194392218a8b1294158ba8843d6973a8c479e92026d5e` |
+| Punctuation | `audio/george-punctuation-generic.wav` | 16.76 | 24.928667 | 0.6723 | 704,106,496 bytes | `8a5d84707597d0fbd98b4ea49a8aec192ab43c82bc6429e7ab0bf3b42179d6ab` |
+
+Thus both matched texts have direct-entry-point and generic-command-adapter evidence. The later real article and Markdown run supplies additional generic-adapter and assembly coverage on different texts.
 
 ## Boundary experiments
 
