@@ -1,6 +1,6 @@
 # Target-phone results
 
-Status: **blocked — all other phone checks pass; replacement preservation awaits the controlled second-version run**.
+Status: **blocked — replacement preservation failed on the phone; the corrected implementation awaits a phone retest. All other phone checks pass**.
 
 ## Device and implementation identity
 
@@ -10,7 +10,8 @@ Status: **blocked — all other phone checks pass; replacement preservation awai
 - The maintainer confirmed on 2026-11-29 that both versions were unchanged from the earlier runs.
 - Procedure target and browser-tested implementation code: `c4026b46932755d7531e90ccb43ed48ac6aaa5b9`.
 - Fixed HTTPS origin: `https://identifies-gap-diamonds-recognised.trycloudflare.com`; confirmed by the maintainer on 2026-11-29.
-- Visible online build during the phone tests: `c4026b4`; confirmed by the maintainer on 2026-11-29.
+- Visible online build during the initial phone tests: `c4026b4`; confirmed by the maintainer on 2026-11-29.
+- Visible build for the failed replacement phone run: `312b302`; confirmed by the maintainer on 2026-11-30.
 - The removed intermittent failure to load the shell is not part of this record.
 
 ## Baseline
@@ -28,7 +29,7 @@ Status: **blocked — all other phone checks pass; replacement preservation awai
 | Offline text, playback, seek, paragraphs, speed, highlighting, and scrolling | pass | Maintainer reported that this worked well. |
 | Offline position and speed restoration | pass | Maintainer reported that this worked well. |
 | Interrupted download recovery | pass | Maintainer explicitly reported 6A as pass on 2026-11-29 after the separated procedure. |
-| Replacement preservation | blocked | The current UI cannot produce a new prepared version of an already ready item. A controlled server-side new-version fixture is required. Automated replacement tests pass. The maintainer chose to keep the phone check. `server/replacement_fixture.py` now supplies the controlled second version; its automated tests pass. The phone result remains pending. |
+| Replacement preservation | **fail on original implementation; fix retest pending** | On 2026-11-30, with public test item `6b-replacement-check` (161 paragraphs, about 60 minutes, 28.8 MB), the original download and update offer worked. After the update was interrupted, same-session reopening showed `Failed to fetch` with no listening text or audio. Both server versions remained intact. The cause was the online-only item-detail path. The corrected same-session offline fallback passes controller and real-Chromium tests; phone confirmation is pending. |
 | Device-download removal with server-item preservation | pass | Maintainer explicitly reported 7 as pass on 2026-11-29 after the exact button-location procedure. |
 | Server deletion with local download/playback cleanup | pass | Maintainer explicitly reported 8 as pass on 2026-11-29 after the disposable-item procedure. |
 | Locked-screen offline playback and exposed media controls | pass | Maintainer reported that this worked well. Any unavailable platform controls remain outside a success claim. |

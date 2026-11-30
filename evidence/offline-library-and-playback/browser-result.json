@@ -32,9 +32,17 @@
     "serverItemPreserved": true
   },
   "credentials_recorded": false,
+  "replacement_same_session": {
+    "updateOffered": true,
+    "interruptedResourceRequests": 0,
+    "interrupted": true,
+    "originalReaderRestored": true,
+    "originalPlaybackWorked": true
+  },
   "failed_prepared_requests": [],
   "failed_request_paths": [
     "/api/auth/sign-in",
+    "/api/items/{private}",
     "/api/build",
     "/api/auth/session"
   ]

@@ -36,6 +36,8 @@ The recorded run used a temporary loopback FastAPI application, a controlled Mar
 
 `browser-result.json` is the sanitized raw result. Persistent storage was not granted in this headless context; the UI displayed the required retention warning and the item remained usable during the test. This is not a persistent-storage or Android acceptance result.
 
+The optional replacement phase also ran with `VESNA_REPLACEMENT_SCRIPT`. Its `replacement_same_session` result proves that after the update action and real temporary-server shutdown, the same browser session enters offline mode and restores the original reader and playback. The separate controller test covers the exact failed-update ordering. Deterministic download tests cover mid-resource interruption and atomic preservation. Item paths are redacted from failure evidence.
+
 ## Target-phone procedure
 
 Use one fixed HTTPS origin and the installed Vesna PWA on the Huawei Pura 80 Pro. Record the current Android and Chrome versions and visible online commit before starting.
