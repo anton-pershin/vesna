@@ -28,4 +28,4 @@ server/tests/test_source_live_checks.py ..                               [ 82%]
 server/tests/test_tts.py .................                               [ 91%]
 server/tests/test_worker.py .................                            [100%]
 
-============================= 194 passed in 33.56s =============================
+============================= 194 passed in 33.35s =============================

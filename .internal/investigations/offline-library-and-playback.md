@@ -64,13 +64,15 @@ At revision `5f14f73abd4027ff8f34e43558f76662a68852e0`, the production service w
 | E11 | Complete interruption, removal, and deletion phone checks | C2 plus deployed implementation | The maintainer explicitly reported 6A, 7, and 8 as pass. The maintainer questioned whether replacement check 6B requires action. PR comment: https://github.com/anton-pershin/vesna/pull/14#issuecomment-7249896658 | Record the three passes. Explain that replacement preservation protects an existing download during a failed update. Require either an explicit waiver of the phone-specific acceptance check or a controlled second-version result; do not silently discard it. |
 | E12 | Supply the retained replacement phone fixture | Controlled operator fixture and C2 | The maintainer chose to keep the phone check and confirmed fixed origin `https://identifies-gap-diamonds-recognised.trycloudflare.com` and visible build `c4026b4`. PR comment: https://github.com/anton-pershin/vesna/pull/14#issuecomment-7250027342. `server/replacement_fixture.py` prepares a new candidate version of the same Markdown item through the normal worker/TTS path. Tests prove a different ready version and preserved previous artifacts. | Keep the phone requirement unchanged. Use the documented operator-only fixture with the regular worker stopped, then run the phone replacement procedure. |
 | E13 | Same-session interrupted-replacement recovery | C2 replacement phone run and C3 correction | On 2026-11-30, build `312b302` passed the original download, update offer, and interruption, but same-session reopening showed `Failed to fetch` and no text/audio. The online controller used `api.getItem()` after the failed update. A new controller test and the real Chromium replacement phase prove that the corrected network-failure path enters offline mode and restores the original reader/playback. | Preserve the failed phone result. Implement same-session offline recovery and require a phone retest before AC6 can pass. Do not ask the maintainer to clear site data or retry the update before diagnosis. |
+| E14 | Retest corrected replacement on the phone | C2 at corrected head `e828554` | The maintainer explicitly reported “Good. Now 6B passed” on 2026-11-30 after the retest instructions for corrected head `e82855471e01eeb6e10c9ea12202a1563aa75dbb`. PR comments: https://github.com/anton-pershin/vesna/pull/14#issuecomment-7268136223 and https://github.com/anton-pershin/vesna/pull/14#issuecomment-7268139916 | Record replacement preservation as pass. AC1–AC6 now pass; proceed to final review and maintainer integration without marking the overall project complete. |
 
 ### Next candidates
 
 - [x] Implement the linked general spec with deterministic integrity, failure, and offline-restart tests.
 - [x] Run real Chromium with controlled prepared items, complete downloads, full browser restarts, and disabled networking.
 - [x] Resolve independent review findings and keep the automated/browser evidence current.
-- [ ] Retest the corrected same-session interrupted-replacement path on the fixed phone origin, then complete the successful update.
+- [x] Retest the corrected same-session interrupted-replacement path on the fixed phone origin and complete the successful update.
+- [ ] Complete final review and maintainer integration of the accepted issue implementation.
 
 ### Linked specs
 
