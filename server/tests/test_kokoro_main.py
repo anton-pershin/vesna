@@ -82,18 +82,24 @@ def test_selected_george_settings_and_pcm_wav(tmp_path):
 
 
 def test_unicode_ellipsis_creates_a_sentence_join(tmp_path):
-    input_path = tmp_path / "input.txt"
-    output_path = tmp_path / "output.wav"
-    input_path.write_text("Wait… Next.", encoding="utf-8")
-    engine = FakeKokoro("model", "voices", sample=np.ones(2, dtype=np.float32))
+    cases = [
+        ("Wait… Next.", "Wait…"),
+        ('Wait…" Next.', 'Wait…"'),
+        ("Wait…” Next.", "Wait…”"),
+    ]
+    for index, (text, first_segment) in enumerate(cases):
+        input_path = tmp_path / f"input-{index}.txt"
+        output_path = tmp_path / f"output-{index}.wav"
+        input_path.write_text(text, encoding="utf-8")
+        engine = FakeKokoro("model", "voices", sample=np.ones(2, dtype=np.float32))
 
-    main(arguments(input_path, output_path, tmp_path), engine_factory=lambda *_: engine)
+        main(arguments(input_path, output_path, tmp_path), engine_factory=lambda *_: engine)
 
-    assert [text for text, _ in engine.calls] == ["Wait…", "Next."]
-    with wave.open(str(output_path), "rb") as wav:
-        assert wav.getnframes() == 4 + 12000
-        samples = np.frombuffer(wav.readframes(wav.getnframes()), dtype="<i2")
-        assert np.all(samples[2:12002] == 0)
+        assert [text for text, _ in engine.calls] == [first_segment, "Next."]
+        with wave.open(str(output_path), "rb") as wav:
+            assert wav.getnframes() == 4 + 12000
+            samples = np.frombuffer(wav.readframes(wav.getnframes()), dtype="<i2")
+            assert np.all(samples[2:12002] == 0)
 
 
 def test_join_pause_distinguishes_sentences_and_clauses():
