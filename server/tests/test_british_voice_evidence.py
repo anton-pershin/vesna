@@ -146,7 +146,7 @@ def test_prosody_review_separates_technical_fix_from_listening_decision():
     if review["status"] == "pending-user-listening":
         assert any(state == "pending" for state in listening_states)
     else:
-        assert listening_states == ["pass", "pass"]
+        assert listening_states == ["pass", "pass", "pass"]
     assert review["settings"]["continuous"] is False
     assert review["settings"]["trim"] is True
     assert review["settings"]["onset_lead_in_seconds"] == 0.0
@@ -188,6 +188,9 @@ def test_prosody_review_separates_technical_fix_from_listening_decision():
     assert gap["clause_gap_frames"] == 2400
     assert gap["trailing_join_gap"] is False
     assert gap["technical_status"] == "pass"
+    assert gap["listening_status"] == "pass"
+    assert gap["user_feedback"] == "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7316388568"
+    assert review["latest_user_feedback"] == gap["user_feedback"]
     for relative in gap["previous_samples"] + gap["current_samples"]:
         assert (EVIDENCE / relative).is_file()
         assert gap["sample_sha256"][relative] == sha256(EVIDENCE / relative)

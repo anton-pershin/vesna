@@ -1,8 +1,8 @@
 # Issue #15 implementation result
 
-**Implementation revision**: `ee00439c9eb530a62a69b56098777673d85c2e66`
+**Implementation revision**: `02acc0b44144e6215b287d1609d0866730b08b5d` (last reviewed implementation head; the acceptance-record commit changes no production code)
 
-**Result**: technical, resource, regression, accepted-continuity, and accepted-onset checks pass. The 0.50-second sentence-gap listening decision is pending, and the PR remains draft. There is no separate validation subproject, so full validation is not applicable.
+**Result**: all technical, resource, regression, and listening checks pass. The user accepted the 0.50-second sentence gap in [the acceptance comment](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7316388568). There is no separate validation subproject, so full validation is not applicable.
 
 | Spec check | Result | Evidence |
 |---|---|---|
@@ -15,7 +15,7 @@
 | T7 Listening and evaluation record | pass | `voice-evaluation.json`, durable WAVs, hashes, candidate measurements, 1 GB comparisons, exact settings, and the qualified user George decision are present. Five evidence-integrity tests pass. Final command samples are stored separately from unchunked selection samples. |
 | T8 Accepted continuity and removed tonal scope | pass | The user accepted the mid-sentence-pause fix and removed question/exclamation tonal quality from issue #15. `prosody-review.json` records continuity listening as pass and intonation as removed. Punctuation preservation remains verified. |
 | T9 Accepted non-continuous onset | pass | The exact user-accepted WAV is retained as `audio/onset-accepted-then.wav` with hash `d1d41ec2…`; regenerated current onset audio is identified separately. Original continuous and failed lead-in history plus raw timings remain available. |
-| T10 Sentence-gap review | **pending** | Engine sentence pause is disabled and explicit joins are 0.50 seconds after sentence-ending punctuation, 0.10 seconds after forced clause splits, and none after the final segment. Exact frame tests and previous/new samples pass technical checks; user gap listening is pending and the PR remains draft. |
+| T10 Sentence-gap review | pass | Engine sentence pause is disabled and explicit joins are 0.50 seconds after sentence-ending punctuation, 0.10 seconds after forced clause splits, and none after the final segment. Exact frame tests and previous/new samples pass technical checks. The [user accepted the new spacing](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7316388568); `prosody-review.json` records pass for continuity, onset, and gap listening. |
 
 ## Scope and limits
 
@@ -24,5 +24,5 @@
 - The default application limits remain available to other engine profiles. The versioned Kokoro deployment examples supply the measured 4,000/600/900-second profile.
 - No target-phone or Chromium run was repeated for this engine-only change. No new device result is claimed.
 - The resource result covers the recorded boundary text and sequential execution only. It does not certify arbitrary text or concurrent requests.
-- The user accepted mid-sentence continuity and non-continuous sentence onsets, and removed question/exclamation tonal scope. The only remaining listening decision is whether the 0.50-second sentence gaps sound natural; `prosody-review.json` records it as pending.
+- The user accepted mid-sentence continuity, non-continuous sentence onsets, and the 0.50-second sentence gaps, and removed question/exclamation tonal scope. `prosody-review.json` records all three listening decisions as pass and links the acceptance comments.
 - Hosted CI status is reported on the pull request for its exact final head; this record does not pre-record CI as passed.

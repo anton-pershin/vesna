@@ -22,7 +22,7 @@ The user selected **full-precision Kokoro v1.0 `bm_george`** on 2026-11-30. The 
 
 Spec 15 defines the implementation. The initial revision used 150-character streaming chunks. A [PR review](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7298671390) then identified a reproducible ordinary-space split between `something` and `in`, plus unacceptable question/exclamation prosody. An intermediate revision used `continuous=True` on individual sentence/clause segments; the active non-continuous candidate is described below. It keeps the 4,000-character input limit, 600-second TTS deadlines, 900-second worker lease, and 25,000,000-byte WAV limit. Its voice identity is `kokoro-en-gb-george-sentence-500-trim-gap500-beb0d184`, so old cached segments are not reused.
 
-The [next user review](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7301845154) accepted mid-sentence continuity and removed question/exclamation tonal quality from scope. It reported sentence-onset clipping. A 100 ms lead-in was tested but the [user heard no difference](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7303509467), so it was removed. The active candidate instead uses `continuous=False` with `trim=True` per complete sentence/clause segment. The [user accepted that onset](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7309176834) and requested longer sentence gaps. The current revision adds explicit 0.50-second sentence joins and 0.10-second clause joins with no trailing join gap.
+The [next user review](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7301845154) accepted mid-sentence continuity and removed question/exclamation tonal quality from scope. It reported sentence-onset clipping. A 100 ms lead-in was tested but the [user heard no difference](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7303509467), so it was removed. The active candidate instead uses `continuous=False` with `trim=True` per complete sentence/clause segment. The [user accepted that onset](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7309176834) and requested longer sentence gaps. The current revision adds explicit 0.50-second sentence joins and 0.10-second clause joins with no trailing join gap. The [user accepted the resulting version](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7316388568).
 
 ### Contexts
 
@@ -63,7 +63,7 @@ The [next user review](https://github.com/anton-pershin/vesna/pull/16#issuecomme
 #### Tentative or unresolved
 
 - The listening selection covers the unchunked candidate samples. Final command-adapter samples are retained separately so the chunking path is transparent. No new subjective superiority claim is made for those regenerated samples.
-- Mid-sentence continuity and non-continuous onset are accepted; question/exclamation tonal quality is removed. The remaining listening decision is whether the 0.50-second sentence gaps sound natural; it is pending.
+- Mid-sentence continuity, non-continuous onset, and the 0.50-second sentence gaps are accepted; question/exclamation tonal quality is removed. No listening decision remains pending.
 - The 1 GB result applies to the recorded boundary text and sequential execution, not to arbitrary text or concurrent requests.
 - No new target-phone or Chromium device result is claimed for this engine-only change. Existing deterministic playback and assembly regressions passed.
 
@@ -105,6 +105,7 @@ The [next user review](https://github.com/anton-pershin/vesna/pull/16#issuecomme
 | E32 | Run fresh gap500 article and final boundaries | C13 | `../../evidence/british-tts-voice/live-preparation-results.json`: 31 article paragraphs plus four Markdown paragraphs, 35 requests, fresh gap500 manifests, complete MP3 decodes; article 6,344,493 bytes, Markdown 266,349 bytes. Final normal boundary 254.43 seconds/684,456 KiB; valid unpunctuated segment 25.77 seconds/948,100 KiB | T6 and resource checks pass on fresh current evidence. |
 | E33 | Preserve accepted onset and correct gap review coverage | C13 | Exact accepted WAV retained as `audio/onset-accepted-then.wav` with SHA-256 `d1d41ec2…`; regenerated current onset is separate. Ellipsis joins and exact clause PCM were added after focused review. | Do not transfer sample-specific acceptance to regenerated audio. Initial review no-pass items resolved. |
 | E34 | Close follow-up gap review findings | C13 | Current understanding now reports C13 boundaries of 254.43 seconds/700,882,944 bytes and 25.77 seconds/970,854,400 bytes. Direct unquoted, straight-quote, and curly-quote Unicode ellipsis joins pass; 234 Python tests pass. | Follow-up no-pass and advisory items resolved. Obtain CI on the new exact head. |
+| E35 | Record user acceptance of sentence gaps | C13 | [User acceptance](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7316388568): "This version is great! Accepted!" | Mark overall prosody review and all three listening states pass. Retain the accepted audio and exact technical evidence; no further listening experiment is required. |
 
 ### Next candidates
 
@@ -112,7 +113,7 @@ The [next user review](https://github.com/anton-pershin/vesna/pull/16#issuecomme
 - [x] Complete real article and punctuation/Vesna-vocabulary Markdown preparation with verified George manifests.
 - [x] Run all deterministic and syntax checks and record the evidence.
 - [x] Replace ordinary-space chunks with bounded continuous sentence/clause synthesis and repeat resource boundaries.
-- [ ] Obtain the user's listening decision on the 0.50-second sentence gaps. Keep the PR draft until then.
+- [x] Obtain the user's listening decision on the 0.50-second sentence gaps. The user accepted this version on 2026-12-01.
 
 ### Linked specs
 

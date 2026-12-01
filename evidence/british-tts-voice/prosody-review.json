@@ -1,8 +1,8 @@
 {
-  "status": "pending-user-listening",
+  "status": "pass",
   "technical_checks": "pass",
   "user_feedback": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7298671390",
-  "latest_user_feedback": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7309176834",
+  "latest_user_feedback": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7316388568",
   "article_url": "https://moresystem02.substack.com/p/at-yc-startup-school-no-one-cares",
   "article_segmentation": {
     "extracted_text_sha256": "a0bb5da900d4d8e1e49a1cafaa07d5d16656886b714ecdad7d9e523930fa5ce5",
@@ -135,7 +135,7 @@
     "note": "The 100 ms lead-in did not resolve the audible defect. The active candidate changes generation mode to non-continuous trim=True; its onset timing differs from continuous synthesis."
   },
   "gap_review": {
-    "user_feedback": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7309176834",
+    "user_feedback": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7316388568",
     "previous_voice_identity": "kokoro-en-gb-george-sentence-500-trim-beb0d184",
     "current_voice_identity": "kokoro-en-gb-george-sentence-500-trim-gap500-beb0d184",
     "previous_observed_sentence_gaps_seconds": [
@@ -163,7 +163,7 @@
       "audio/george-core-command.wav": "1a7e4ecb9109c150279270690d1d0fb0a597e57fa4b2fea420f7a53a303048e2"
     },
     "technical_status": "pass",
-    "listening_status": "pending"
+    "listening_status": "pass"
   },
   "intonation_regression": {
     "input_path": "review-intonation.txt",

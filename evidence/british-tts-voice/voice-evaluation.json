@@ -677,10 +677,10 @@
     "claim_limit": "Qualified user acceptance; not a claim of perfect punctuation handling."
   },
   "latest_review": {
-    "comment": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7309176834",
+    "comment": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7316388568",
     "current_voice_identity": "kokoro-en-gb-george-sentence-500-trim-gap500-beb0d184",
     "prosody_results": "prosody-review.json",
-    "status": "pending-user-sentence-gap-listening",
-    "note": "Continuity and non-continuous onset are accepted; tonal scope is removed. Explicit 0.50-second sentence joins are implemented and awaiting listening acceptance."
+    "status": "pass",
+    "note": "The user accepted mid-sentence continuity, non-continuous onset, and explicit 0.50-second sentence joins. Question/exclamation tonal scope is removed."
   }
 }

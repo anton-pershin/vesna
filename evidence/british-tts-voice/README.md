@@ -101,7 +101,7 @@ The accepted non-continuous version still had sentence joins around 0.25–0.31 
 | Exact article paragraph | `audio/gap-previous-paragraph.wav` | `audio/review-revised-reported-paragraph.wav` |
 | Matched core text | `audio/gap-previous-core.wav` | `audio/george-core-command.wav` |
 
-Exact join-frame unit tests pass, including clause-only gaps and no trailing join. **Gap listening remains pending** until the user accepts the new spacing; the PR remains draft.
+Exact join-frame unit tests pass, including clause-only gaps and no trailing join. **Gap listening passes.** The [user accepted this version](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7316388568) on 2026-12-01. `prosody-review.json` records the acceptance and all three listening states as pass.
 
 Rejected approaches include whole-text continuous synthesis (1,377,600 KiB on the normal boundary), a 3,994-character unpunctuated continuous sentence (1,403,972 KiB), Misaki G2P (1,284,316 KiB on the short intonation set), and packed 500-character sentence groups (1,114,440 KiB on the reported paragraph). None is part of the implementation.
 

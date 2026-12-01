@@ -56,7 +56,7 @@ A real 4,000-character-or-less boundary sample must complete within 600 seconds,
 
 Store the matched evaluation in `evidence/british-tts-voice/`. Include at least Cori, Emma, and George as British candidates and Joe as the baseline, identical source paragraphs, all three-run measurements, durable third-run WAV samples, SHA-256 hashes, model identities and settings, dependency versions, generation-time/audio-duration ratios, and maximum peak RSS. Show the 1 GB comparison for every candidate. Link the user's George selection and record the qualified punctuation and dynamics judgement.
 
-Add the real selected-engine boundary result, the bounded unpunctuated-segment result, and real reported-article and Markdown preparation evidence. Retain previous/new audio for the exact mid-sentence pause excerpt, accepted non-continuous onset, and new 0.50-second sentence-gap comparison. Record the user's accepted continuity, accepted onset, removed tonal requirement, and pending gap decision explicitly. Identify the Vesna commit, commands, environment, user review link, and explicit pass/fail/blocked/pending outcomes. An unperformed check or missing required sentence-gap listening decision is not a pass.
+Add the real selected-engine boundary result, the bounded unpunctuated-segment result, and real reported-article and Markdown preparation evidence. Retain previous/new audio for the exact mid-sentence pause excerpt, accepted non-continuous onset, and new 0.50-second sentence-gap comparison. Record the user's accepted continuity, accepted onset, removed tonal requirement, and sentence-gap decision explicitly. Identify the Vesna commit, commands, environment, user review link, and explicit pass/fail/blocked/pending outcomes. An unperformed check or missing required sentence-gap listening decision is not a pass.
 
 **R6. Focused compatibility and documentation**
 
@@ -102,7 +102,7 @@ Retain original continuous, failed 100 ms lead-in, the exact user-accepted `audi
 
 **T10. Sentence-gap review**
 
-Record previous and new exact-paragraph/core audio, exact join-frame unit checks, refreshed direct/generic samples and boundaries, and the full fresh article. Publish the comparison. If the user has not accepted the 0.50-second sentence gap, record it as pending and keep the PR draft. Cover B5, R2, and R5.
+Record previous and new exact-paragraph/core audio, exact join-frame unit checks, refreshed direct/generic samples and boundaries, and the full fresh article. Publish the comparison. Record the user's decision explicitly: after acceptance, set the overall and gap listening states to pass; before acceptance, record the gap as pending and keep the PR draft. Cover B5, R2, and R5.
 
 ### 3. High-level solution design
 
