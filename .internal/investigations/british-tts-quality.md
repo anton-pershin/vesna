@@ -20,9 +20,9 @@ The historical baseline is Piper `en_US-joe-medium` with `piper-tts==1.8.0`. Ear
 
 The user selected **full-precision Kokoro v1.0 `bm_george`** on 2026-11-30. The [selection comment](https://github.com/anton-pershin/vesna/issues/15#issuecomment-7279938249) says George is much better than Joe, respects punctuation to a certain extent, and has acceptable voice dynamics. This is a qualified acceptance, not a claim of perfect punctuation handling.
 
-Spec 15 defines the implementation. The initial revision used 150-character streaming chunks. A [PR review](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7298671390) then identified a reproducible ordinary-space split between `something` and `in`, plus unacceptable question/exclamation prosody. The current revision uses `continuous=True` on individual sentence/clause segments of at most 500 characters, with no ordinary-space splits. It keeps the 4,000-character input limit, 600-second TTS deadlines, 900-second worker lease, and 25,000,000-byte WAV limit. Its voice identity is `kokoro-en-gb-george-continuous-500-onset100-beb0d184`, so old cached segments are not reused.
+Spec 15 defines the implementation. The initial revision used 150-character streaming chunks. A [PR review](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7298671390) then identified a reproducible ordinary-space split between `something` and `in`, plus unacceptable question/exclamation prosody. An intermediate revision used `continuous=True` on individual sentence/clause segments; the active non-continuous candidate is described below. It keeps the 4,000-character input limit, 600-second TTS deadlines, 900-second worker lease, and 25,000,000-byte WAV limit. Its voice identity is `kokoro-en-gb-george-sentence-500-trim-beb0d184`, so old cached segments are not reused.
 
-The [next user review](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7301845154) accepted mid-sentence continuity and removed question/exclamation tonal quality from scope. It reported that a sentence-initial `/ð/` could be skipped. Timing showed `/ð/` present from 0.000 to 0.050 seconds in the continuous WAV. The current command therefore prepends exactly 100 ms of silence before every segment's retained model audio.
+The [next user review](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7301845154) accepted mid-sentence continuity and removed question/exclamation tonal quality from scope. It reported sentence-onset clipping. A 100 ms lead-in was tested but the [user heard no difference](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7303509467), so it was removed. The active candidate instead uses `continuous=False` with `trim=True` per complete sentence/clause segment.
 
 ### Contexts
 
@@ -39,6 +39,7 @@ The [next user review](https://github.com/anton-pershin/vesna/pull/16#issuecomme
 | C9 | Misaki British G2P with Kokoro | Short intonation and reported excerpt; spaCy non-transformer model | Same hardware; Misaki 0.9.4 plus its PyTorch/CUDA dependency set | C8 |
 | C10 | Final no-packing continuous sentence/clause command | Exact reported paragraph, intonation, matched samples, normal boundary, and 495-character unpunctuated segment | Same as C7 | C8 |
 | C11 | C10 plus 100 ms digital-silence lead-in per segment | Exact `Then we go home.` onset, refreshed matched samples and boundaries, full article | Same as C7 | C10 |
+| C12 | Non-continuous `trim=True` per sentence/clause segment; no synthetic lead-in | Exact onset, matched samples, normal and unpunctuated boundaries, full article | Same as C7 | C11 |
 
 ### Current understanding
 
@@ -56,12 +57,12 @@ The [next user review](https://github.com/anton-pershin/vesna/pull/16#issuecomme
 - Whole-text continuous synthesis and a 3,994-character unpunctuated continuous sentence exceeded 1 GB. Misaki also exceeded 1 GB on short inputs and added large PyTorch/CUDA dependencies. Both paths were rejected.
 - Packing sentences into 500-character continuous segments reached 1,114,440 KiB on the reported paragraph and was rejected. One continuous call per sentence avoided that growth in the measured samples.
 - The final no-packing command passes the normal boundary in 237.19 seconds at 684,980 KiB (701,419,520 bytes), and a 495-character unpunctuated sentence in 34.09 seconds at 901,932 KiB (923,578,368 bytes). An over-500-character sentence without a boundary fails before model loading.
-- The previous continuous `Then we go home.` sample had `/ð/` at 0.000–0.050 seconds. The fixed production WAV starts with exactly 2,400 zero PCM frames and its first active frame is at 0.100 seconds. The fixed sample is exactly 100 ms longer; no model audio is discarded by the lead-in.
+- The 100 ms lead-in technically moved first activity to 0.100 seconds but failed user listening and was removed. The non-continuous production candidate has first active audio at 0.030 seconds and reference `/ð/` timing at 0.0867 seconds. Final sequential boundaries pass at 187.17 seconds and 679,356 KiB (695,660,544 bytes) for normal text, and 18.75 seconds and 942,916 KiB (965,545,984 bytes) for the 395-character, 421-token unpunctuated sample. The 531-token sample is rejected before inference.
 
 #### Tentative or unresolved
 
 - The listening selection covers the unchunked candidate samples. Final command-adapter samples are retained separately so the chunking path is transparent. No new subjective superiority claim is made for those regenerated samples.
-- Mid-sentence continuity is accepted and question/exclamation tonal quality is removed from scope. The remaining listening decision is whether the 100 ms lead-in makes each sentence onset complete; it is pending.
+- Mid-sentence continuity is accepted and question/exclamation tonal quality is removed from scope. The 100 ms lead-in failed listening. The remaining decision is whether non-continuous trimmed sentence onsets are complete; it is pending.
 - The 1 GB result applies to the recorded boundary text and sequential execution, not to arbitrary text or concurrent requests.
 - No new target-phone or Chromium device result is claimed for this engine-only change. Existing deterministic playback and assembly regressions passed.
 
@@ -92,8 +93,12 @@ The [next user review](https://github.com/anton-pershin/vesna/pull/16#issuecomme
 | E21 | Verify final no-packing production command | C10 | Reported paragraph 788,376 KiB; normal boundary 237.19 seconds and 684,980 KiB; 495-character segment 34.09 seconds and 901,932 KiB; overlong unpunctuated input rejected before synthesis | Resource and segmentation checks pass. Keep the new voice identity and publish previous/revised listening samples. |
 | E22 | Run the full reported article through the real service | C10 | `../../evidence/british-tts-voice/live-preparation-continuous.json`: 31 Substack paragraphs plus four Markdown paragraphs, 35 successful loopback requests, continuous-voice manifests, complete MP3 decodes | Historical continuous run passed. Preserve it separately while testing onset protection. |
 | E23 | Diagnose sentence-onset clipping | C11 | Continuous `/ð/` timing 0.000–0.050 seconds; non-continuous trimmed reference first phoneme 0.0867 seconds; first active continuous frame 0.0 | The phoneme was present but unprotected at sample zero. Prepend silence rather than replacing model audio or abandoning accepted continuous synthesis. |
-| E24 | Verify the 100 ms lead-in in production | C11 | Fixed onset first active frame 0.100 seconds; 2,400 zero PCM frames; fixed sample exactly 100 ms longer; refreshed normal boundary 373.76 seconds and 679,600 KiB; 495-character segment 56.08 seconds and 896,992 KiB | Technical onset and resource checks pass. Publish previous/fixed audio and request user onset listening. |
-| E25 | Run fresh full article with onset protection | C11 | `../../evidence/british-tts-voice/live-preparation-results.json`: 31 Substack paragraphs plus four Markdown paragraphs, 35 successful requests, fresh onset100 manifests, complete MP3 decodes; article 6,411,309 bytes, Markdown 275,181 bytes | T6 passes on fresh onset100 evidence. Historical continuous evidence retains its own JSON and MP3 paths. |
+| E24 | Verify the 100 ms lead-in in production | C11 | Fixed onset first active frame 0.100 seconds; 2,400 zero PCM frames; fixed sample exactly 100 ms longer; refreshed normal boundary 373.76 seconds and 679,600 KiB; 495-character segment 56.08 seconds and 896,992 KiB | Technical checks passed, but the subsequent user listening result rejected this approach. |
+| E25 | Run full article with onset lead-in | C11 | `../../evidence/british-tts-voice/live-preparation-onset100.json` and `audio/review-onset100-article.mp3`: fresh onset100 manifests and complete MP3 decode | Preserve as failed-listening history under its own identity and audio path. |
+| E26 | Reject the lead-in and change generation mode | C12 | [User feedback](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7303509467): no audible difference, model onset still clipped. Non-continuous production first active frame 0.030 seconds; reference `/ð/` start 0.0867 seconds | Remove the lead-in and use `continuous=False`, `trim=True` per sentence/clause. Do not claim a fix before user listening. |
+| E27 | Verify final non-continuous sequential resources | C12 | Normal boundary 187.17 seconds, 13,011,826 WAV bytes, 679,356 KiB; 395-character/421-token segment 18.75 seconds, 1,215,532 bytes, 942,916 KiB; matched direct/generic samples pass | All resource checks pass without concurrent TTS. |
+| E28 | Prevent hidden native word-gap batches | C12 | Token audit: article max 284, normal boundary max 100, valid unpunctuated segment 421. A 495-character unpunctuated segment had 531 tokens and would split internally. | Add a 510-token preflight before inference/output. Retain `noncontinuous-batch-check.json`; reject the 531-token case. Focused command coverage is now 27 tests including exact-510 acceptance and later-segment rejection. |
+| E29 | Resume fresh article after external tunnel failure | C12 | `../../evidence/british-tts-voice/live-preparation-results.json`: tunnel 530 after 20 requests; same two items resumed without duplicates, remaining 15 completed; fresh non-continuous manifests and complete MP3 decodes. Article 6,186,669 bytes, Markdown 260,013 bytes | T6 passes with durable stage reuse and explicit external-failure history. |
 
 ### Next candidates
 
@@ -101,7 +106,7 @@ The [next user review](https://github.com/anton-pershin/vesna/pull/16#issuecomme
 - [x] Complete real article and punctuation/Vesna-vocabulary Markdown preparation with verified George manifests.
 - [x] Run all deterministic and syntax checks and record the evidence.
 - [x] Replace ordinary-space chunks with bounded continuous sentence/clause synthesis and repeat resource boundaries.
-- [ ] Obtain the user's listening decision on complete sentence onsets after the 100 ms lead-in. Keep the PR draft until then.
+- [ ] Obtain the user's listening decision on non-continuous trimmed sentence onsets. Keep the PR draft until then.
 
 ### Linked specs
 

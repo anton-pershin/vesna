@@ -1,17 +1,17 @@
 {
   "status": "pass",
-  "voice_identity": "kokoro-en-gb-george-continuous-500-onset100-beb0d184",
+  "voice_identity": "kokoro-en-gb-george-sentence-500-trim-beb0d184",
   "max_segment_characters": 500,
-  "continuous": true,
+  "continuous": false,
   "samples": {
     "core": {
-      "wall_seconds": 38.22,
-      "audio_seconds": 27.1,
-      "wall_per_audio": 1.4103,
-      "wav_bytes": 1300844,
-      "peak_rss_kib": 581008,
-      "peak_rss_bytes": 594952192,
-      "output_sha256": "b388eb5a9c87c877cabae32ed2cfde521a62fa14dfb2eb09257f8903265c8a19",
+      "wall_seconds": 27.01,
+      "audio_seconds": 25.540583,
+      "wall_per_audio": 1.0575,
+      "wav_bytes": 1225992,
+      "peak_rss_kib": 575712,
+      "peak_rss_bytes": 589529088,
+      "output_sha256": "22b7abbcaf3197de1f6ade291619e84fbc9640b77d8b15d0a44dd4283c96f8b0",
       "format": {
         "programs": [],
         "streams": [
@@ -22,21 +22,21 @@
           }
         ],
         "format": {
-          "duration": "27.100000",
-          "size": "1300844"
+          "duration": "25.540583",
+          "size": "1225992"
         }
       },
       "sample_path": "audio/george-core-command.wav",
       "existing_wav_validator": "pass"
     },
     "punctuation": {
-      "wall_seconds": 37.97,
-      "audio_seconds": 27.7,
-      "wall_per_audio": 1.3708,
-      "wav_bytes": 1329644,
-      "peak_rss_kib": 576560,
-      "peak_rss_bytes": 590397440,
-      "output_sha256": "c1a8d60bb9b90633e79bdbd207637c77c77fb61ff24a12c220daffa0ffc636d5",
+      "wall_seconds": 24.42,
+      "audio_seconds": 26.186542,
+      "wall_per_audio": 0.9325,
+      "wav_bytes": 1256998,
+      "peak_rss_kib": 563320,
+      "peak_rss_bytes": 576839680,
+      "output_sha256": "cb739be549f6b09e73a7acd0bf90ad6093be9633da7eedbc01bb30ac494a4c56",
       "format": {
         "programs": [],
         "streams": [
@@ -47,8 +47,8 @@
           }
         ],
         "format": {
-          "duration": "27.700000",
-          "size": "1329644"
+          "duration": "26.186542",
+          "size": "1256998"
         }
       },
       "sample_path": "audio/george-punctuation-command.wav",
@@ -63,13 +63,13 @@
     "max_output_bytes": 25000000,
     "samples": {
       "core": {
-        "wall_seconds": 41.26,
-        "audio_seconds": 27.1,
-        "wall_per_audio": 1.5225,
-        "wav_bytes": 1300844,
-        "peak_rss_kib": 580852,
-        "peak_rss_bytes": 594792448,
-        "output_sha256": "f34a03439dde9ad2f34339ca042ffe7fff46c8e30a16f19219454ef37cb3e1fb",
+        "wall_seconds": 23.7,
+        "audio_seconds": 25.530583,
+        "wall_per_audio": 0.9283,
+        "wav_bytes": 1225512,
+        "peak_rss_kib": 575996,
+        "peak_rss_bytes": 589819904,
+        "output_sha256": "e66ee19fcd457f7ee1984ad24ccf69b7f63e412eab6f4d82eb9781ddaa5514f1",
         "format": {
           "programs": [],
           "streams": [
@@ -80,21 +80,21 @@
             }
           ],
           "format": {
-            "duration": "27.100000",
-            "size": "1300844"
+            "duration": "25.530583",
+            "size": "1225512"
           }
         },
         "sample_path": "audio/george-core-generic.wav",
         "existing_wav_validator": "pass"
       },
       "punctuation": {
-        "wall_seconds": 48.09,
-        "audio_seconds": 27.69,
-        "wall_per_audio": 1.7367,
-        "wav_bytes": 1329164,
-        "peak_rss_kib": 576248,
-        "peak_rss_bytes": 590077952,
-        "output_sha256": "893790f045bd6a32f68711744daa50911c90b95b6221f06aa1196bed4555214a",
+        "wall_seconds": 21.02,
+        "audio_seconds": 26.167833,
+        "wall_per_audio": 0.8033,
+        "wav_bytes": 1256100,
+        "peak_rss_kib": 563376,
+        "peak_rss_bytes": 576897024,
+        "output_sha256": "dcfedb2c435b9002e4344681b4c721a1f64d2ed14674283758b0c23d23854026",
         "format": {
           "programs": [],
           "streams": [
@@ -105,8 +105,8 @@
             }
           ],
           "format": {
-            "duration": "27.690000",
-            "size": "1329164"
+            "duration": "26.167833",
+            "size": "1256100"
           }
         },
         "sample_path": "audio/george-punctuation-generic.wav",

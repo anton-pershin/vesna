@@ -6,6 +6,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from vesna.kokoro_main import MAX_NATIVE_BATCH_TOKENS
+
 ROOT = Path(__file__).parents[2]
 EVIDENCE = ROOT / "evidence" / "british-tts-voice"
 
@@ -28,7 +30,7 @@ def test_matched_listening_evidence_is_complete_and_within_memory_limit():
         "https://github.com/anton-pershin/vesna/issues/15#issuecomment-"
     )
     assert evaluation["latest_review"]["current_voice_identity"] == (
-        "kokoro-en-gb-george-continuous-500-onset100-beb0d184"
+        "kokoro-en-gb-george-sentence-500-trim-beb0d184"
     )
     for candidate in evaluation["candidates"]:
         for text_name, item in candidate["texts"].items():
@@ -50,7 +52,7 @@ def test_final_boundary_and_command_samples_pass_all_limits():
     assert boundary["input"]["characters"] == 3999
     assert boundary["input"]["sha256"] == sha256(EVIDENCE / "boundary-text.txt")
     assert boundary["settings"]["max_segment_characters"] == 500
-    assert boundary["settings"]["continuous"] is True
+    assert boundary["settings"]["continuous"] is False
     final = boundary["final_locked_entry_point"]
     assert final["wall_seconds"] <= boundary["limits"]["wall_seconds"]
     assert final["wav_bytes"] <= boundary["limits"]["wav_bytes"]
@@ -82,12 +84,33 @@ def test_final_boundary_and_command_samples_pass_all_limits():
     assert rejected["exit_status"] != 0
     assert rejected["output_created"] is False
     assert rejected["rejected_before_model_loading"] is True
+    over_token = boundary["over_token_rejection"]
+    assert over_token["tokens"] > over_token["token_limit"]
+    assert over_token["rejected_before_inference"] is True
+    assert over_token["output_created"] is False
+    assert over_token["input_sha256"] == sha256(EVIDENCE / over_token["input_path"])
+    batch = load("noncontinuous-batch-check.json")
+    assert all(item["all_segments_one_native_batch"] for item in batch["sources"].values())
+    assert all(item["maximum_tokens"] <= MAX_NATIVE_BATCH_TOKENS for item in batch["sources"].values())
+    assert batch["limit"] == MAX_NATIVE_BATCH_TOKENS
+    source_paths = {
+        "normal-boundary": "boundary-text.txt",
+        "unpunctuated-boundary": "boundary-unpunctuated-text.txt",
+        "core": "voice-sample-text.txt",
+        "punctuation": "punctuation-sample-text.txt",
+    }
+    for name, relative in source_paths.items():
+        assert batch["sources"][name]["sha256"] == sha256(EVIDENCE / relative)
+    assert batch["sources"]["article"]["sha256"] == load("prosody-review.json")[
+        "article_segmentation"
+    ]["extracted_text_sha256"]
+    assert batch["rejected_over_token_segment"]["tokens"] == 531
 
     command = load("command-adapter-evaluation.json")
     assert command["status"] == "pass"
     assert command["voice_identity"] == boundary["voice_identity"]
     assert command["max_segment_characters"] == 500
-    assert command["continuous"] is True
+    assert command["continuous"] is False
     for item in command["samples"].values():
         assert item["existing_wav_validator"] == "pass"
         assert item["format"]["streams"][0]["sample_rate"] == "24000"
@@ -118,7 +141,9 @@ def test_prosody_review_separates_technical_fix_from_listening_decision():
         assert any(state == "pending" for state in listening_states)
     else:
         assert listening_states == ["pass", "pass"]
-    assert review["settings"]["continuous"] is True
+    assert review["settings"]["continuous"] is False
+    assert review["settings"]["trim"] is True
+    assert review["settings"]["onset_lead_in_seconds"] == 0.0
     assert review["settings"]["ordinary_space_splits"] is False
     assert review["settings"]["artificial_pitch_shift"] is False
     mid = review["mid_sentence_regression"]
@@ -140,6 +165,11 @@ def test_prosody_review_separates_technical_fix_from_listening_decision():
     assert onset["leading_silence_verified"] is True
     assert onset["model_audio_discarded_by_lead_in"] is False
     assert onset["technical_status"] == "pass"
+    assert onset["lead_in_listening_status"] == "fail"
+    assert onset["candidate_mode"] == "noncontinuous-trim"
+    assert onset["candidate_first_active_frame_seconds"] == 0.03
+    assert onset["candidate_first_phoneme_start_seconds"] == 0.08666666666666667
+    assert onset["candidate_listening_status"] == "pending"
     raw_continuous = load("onset-continuous-timing.json")
     raw_trimmed = load("onset-noncontinuous-trimmed-timing.json")
     assert raw_continuous["first_timings"][0] == onset["previous_first_phoneme"]
@@ -169,7 +199,7 @@ def test_prosody_review_separates_technical_fix_from_listening_decision():
 
 def test_real_article_and_markdown_used_verified_george_manifests():
     live = load("live-preparation-results.json")
-    assert live["tts_voice_id"] == "kokoro-en-gb-george-continuous-500-onset100-beb0d184"
+    assert live["tts_voice_id"] == "kokoro-en-gb-george-sentence-500-trim-beb0d184"
     assert [item["check"] for item in live["results"]] == ["article_live", "markdown_live"]
     for item in live["results"]:
         assert item["status"] == "pass"
@@ -209,6 +239,11 @@ def test_real_article_and_markdown_used_verified_george_manifests():
     continuous_audio = continuous["results"][0]["durable_audio_path"]
     assert continuous_audio == "audio/review-continuous-article.mp3"
     assert sha256(EVIDENCE / continuous_audio) == continuous["results"][0]["audio_sha256"]
+    onset100 = load("live-preparation-onset100.json")
+    assert onset100["tts_voice_id"] == "kokoro-en-gb-george-continuous-500-onset100-beb0d184"
+    onset100_audio = onset100["results"][0]["durable_audio_path"]
+    assert onset100_audio == "audio/review-onset100-article.mp3"
+    assert sha256(EVIDENCE / onset100_audio) == onset100["results"][0]["audio_sha256"]
 
 
 def test_model_installation_verified_all_selected_assets():

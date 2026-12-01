@@ -2,7 +2,7 @@
   "status": "pending-user-listening",
   "technical_checks": "pass",
   "user_feedback": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7298671390",
-  "latest_user_feedback": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7301845154",
+  "latest_user_feedback": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7303509467",
   "article_url": "https://moresystem02.substack.com/p/at-yc-startup-school-no-one-cares",
   "article_segmentation": {
     "extracted_text_sha256": "a0bb5da900d4d8e1e49a1cafaa07d5d16656886b714ecdad7d9e523930fa5ce5",
@@ -12,14 +12,15 @@
     "all_segments_within_500_character_bound": true,
     "reported_phrase_intact": true
   },
-  "current_voice_identity": "kokoro-en-gb-george-continuous-500-onset100-beb0d184",
+  "current_voice_identity": "kokoro-en-gb-george-sentence-500-trim-beb0d184",
+  "single_native_batch_results": "noncontinuous-batch-check.json",
   "settings": {
-    "continuous": true,
+    "continuous": false,
+    "trim": true,
     "max_segment_characters": 500,
     "ordinary_space_splits": false,
     "artificial_pitch_shift": false,
-    "onset_lead_in_seconds": 0.1,
-    "onset_lead_in_frames": 2400
+    "onset_lead_in_seconds": 0.0
   },
   "mid_sentence_regression": {
     "input_path": "review-reported-paragraph.txt",
@@ -117,8 +118,14 @@
       ]
     },
     "technical_status": "pass",
+    "lead_in_listening_status": "fail",
+    "lead_in_rejection_comment": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7303509467",
+    "candidate_mode": "noncontinuous-trim",
+    "candidate_first_active_frame_seconds": 0.03,
+    "candidate_first_phoneme_start_seconds": 0.08666666666666667,
+    "candidate_listening_status": "pending",
     "listening_status": "pending",
-    "note": "The first /ð/ was present at time zero and could be skipped by playback startup. The fix prepends silence; it does not synthesize a replacement phoneme."
+    "note": "The 100 ms lead-in did not resolve the audible defect. The active candidate changes generation mode to non-continuous trim=True; its onset timing differs from continuous synthesis."
   },
   "intonation_regression": {
     "input_path": "review-intonation.txt",
@@ -164,13 +171,13 @@
       "existing_wav_validator": "pass"
     },
     "revised-reported-paragraph": {
-      "wall_seconds": 65.92,
-      "audio_seconds": 52.675,
-      "wall_per_audio": 1.2514,
-      "wav_bytes": 2528444,
-      "peak_rss_kib": 793224,
-      "peak_rss_bytes": 812261376,
-      "output_sha256": "ee6e6bf27aa31e8ca0998ddfa4f935cb0c4db872d1ea934bfb660f80be7c7fcb",
+      "wall_seconds": 47.93,
+      "audio_seconds": 50.99125,
+      "wall_per_audio": 0.94,
+      "wav_bytes": 2447624,
+      "peak_rss_kib": 791408,
+      "peak_rss_bytes": 810401792,
+      "output_sha256": "f7b1f30124dd929a174e5040ac0d72e018aa5caeb2acafb5294b9eb2aa69156d",
       "format": {
         "programs": [],
         "streams": [
@@ -181,8 +188,8 @@
           }
         ],
         "format": {
-          "duration": "52.675000",
-          "size": "2528444"
+          "duration": "50.991250",
+          "size": "2447624"
         }
       },
       "sample_path": "audio/review-revised-reported-paragraph.wav",
@@ -214,13 +221,13 @@
       "existing_wav_validator": "pass"
     },
     "revised-intonation": {
-      "wall_seconds": 15.33,
-      "audio_seconds": 9.325,
-      "wall_per_audio": 1.644,
-      "wav_bytes": 447644,
-      "peak_rss_kib": 535460,
-      "peak_rss_bytes": 548311040,
-      "output_sha256": "9128fb43d26658e31e3816d1773d0fb32a4114a02876c2137f4402217aaf1f4f",
+      "wall_seconds": 11.69,
+      "audio_seconds": 8.646625,
+      "wall_per_audio": 1.352,
+      "wav_bytes": 415082,
+      "peak_rss_kib": 539920,
+      "peak_rss_bytes": 552878080,
+      "output_sha256": "c1e7f2177d9543bad411e3a3b14eb05ee6eb8a059b3a2df594310518f71ad598",
       "format": {
         "programs": [],
         "streams": [
@@ -231,8 +238,8 @@
           }
         ],
         "format": {
-          "duration": "9.325000",
-          "size": "447644"
+          "duration": "8.646625",
+          "size": "415082"
         }
       },
       "sample_path": "audio/review-revised-intonation.wav",
@@ -286,6 +293,31 @@
         }
       },
       "sample_path": "audio/onset-fixed-then.wav",
+      "existing_wav_validator": "pass"
+    },
+    "noncontinuous-onset": {
+      "wall_seconds": 4.91,
+      "audio_seconds": 1.632,
+      "wall_per_audio": 3.0086,
+      "wav_bytes": 78380,
+      "peak_rss_kib": 500216,
+      "peak_rss_bytes": 512221184,
+      "output_sha256": "d1d41ec20029d0ebc740638f254ff7dab5ea47ab6fd0113623c1b7b4451ddb1c",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "1.632000",
+          "size": "78380"
+        }
+      },
+      "sample_path": "audio/onset-noncontinuous-then.wav",
       "existing_wav_validator": "pass"
     }
   },

@@ -8,7 +8,15 @@ import wave
 import numpy as np
 import pytest
 
-from vesna.kokoro_main import MAX_INPUT_CHARS, MAX_SEGMENT_CHARS, ONSET_LEAD_IN_FRAMES, main
+from vesna.kokoro_main import MAX_INPUT_CHARS, MAX_SEGMENT_CHARS, main
+
+
+class FakeTokenizer:
+    def phonemize(self, text, _lang):
+        return text
+
+    def tokenize(self, phonemes, limit=None):
+        return list(phonemes)
 
 
 class FakeKokoro:
@@ -17,6 +25,7 @@ class FakeKokoro:
         self.voices = voices
         self.sample = sample
         self.sample_rate = sample_rate
+        self.tokenizer = FakeTokenizer()
         self.calls = calls if calls is not None else []
 
     def create(self, text: str, **kwargs):
@@ -57,25 +66,16 @@ def test_selected_george_settings_and_pcm_wav(tmp_path):
             "trim": True,
             "sentence_pause": 0.25,
             "clause_pause": 0.1,
-            "continuous": True,
+            "continuous": False,
         }
     with wave.open(str(output_path), "rb") as wav:
         assert wav.getnchannels() == 1
         assert wav.getframerate() == 24000
         assert wav.getsampwidth() == 2
-        assert wav.getnframes() == 8 + 2 * ONSET_LEAD_IN_FRAMES
-        assert ONSET_LEAD_IN_FRAMES == 2400
+        assert wav.getnframes() == 8
         samples = np.frombuffer(wav.readframes(wav.getnframes()), dtype="<i2")
         model_audio = np.array([0, 8192, -8192, 0], dtype="<i2")
-        expected = np.concatenate(
-            [
-                np.zeros(2400, dtype="<i2"),
-                model_audio,
-                np.zeros(2400, dtype="<i2"),
-                model_audio,
-            ]
-        )
-        np.testing.assert_array_equal(samples, expected)
+        np.testing.assert_array_equal(samples, np.concatenate([model_audio, model_audio]))
 
 
 @pytest.mark.parametrize(
@@ -116,7 +116,7 @@ def test_long_input_uses_bounded_chunks_without_losing_words(tmp_path):
     normalized_spoken = " ".join(" ".join(chunk for chunk, _ in engine.calls).split())
     assert normalized_spoken == normalized_source
     with wave.open(str(output_path), "rb") as wav:
-        assert wav.getnframes() == len(engine.calls) * (8 + ONSET_LEAD_IN_FRAMES)
+        assert wav.getnframes() == 8 * len(engine.calls)
 
 
 def test_unbroken_segment_at_limit_is_accepted(tmp_path):
@@ -129,6 +129,55 @@ def test_unbroken_segment_at_limit_is_accepted(tmp_path):
 
     assert len(engine.calls) == 1
     assert len(engine.calls[0][0]) == MAX_SEGMENT_CHARS
+
+
+def test_later_segment_requiring_native_batching_prevents_all_inference(tmp_path):
+    input_path = tmp_path / "input.txt"
+    output_path = tmp_path / "output.wav"
+    input_path.write_text("First okay. Second bad.", encoding="utf-8")
+    engine = FakeKokoro("model", "voices", sample=np.ones(2, dtype=np.float32))
+
+    class RecordingTokenizer(FakeTokenizer):
+        def __init__(self):
+            self.languages = []
+            self.limits = []
+
+        def phonemize(self, text, lang):
+            self.languages.append(lang)
+            return text
+
+        def tokenize(self, phonemes, limit=None):
+            self.limits.append(limit)
+            if "Second" in phonemes:
+                return list(range(511))
+            return list(phonemes)
+
+    tokenizer = RecordingTokenizer()
+    engine.tokenizer = tokenizer
+    with pytest.raises(SystemExit) as failure:
+        main(arguments(input_path, output_path, tmp_path), engine_factory=lambda *_: engine)
+    assert failure.value.code == 1
+    assert engine.calls == []
+    assert tokenizer.languages == ["en-gb", "en-gb"]
+    assert tokenizer.limits == [None, None]
+    assert not output_path.exists()
+
+
+def test_exactly_510_tokens_is_accepted_as_one_native_batch(tmp_path):
+    input_path = tmp_path / "input.txt"
+    output_path = tmp_path / "output.wav"
+    input_path.write_text("Exact token boundary.", encoding="utf-8")
+    engine = FakeKokoro("model", "voices", sample=np.ones(2, dtype=np.float32))
+
+    class BoundaryTokenizer(FakeTokenizer):
+        def tokenize(self, phonemes, limit=None):
+            assert limit is None
+            return list(range(510))
+
+    engine.tokenizer = BoundaryTokenizer()
+    main(arguments(input_path, output_path, tmp_path), engine_factory=lambda *_: engine)
+    assert len(engine.calls) == 1
+    assert output_path.is_file()
 
 
 def test_unbroken_segment_over_limit_fails_before_model_load(tmp_path):
@@ -166,7 +215,7 @@ def test_reported_mid_sentence_pause_boundary_is_not_split(tmp_path):
 
     assert any("didn’t want to actually do something in the world" in chunk for chunk, _ in engine.calls)
     assert all(not chunk.endswith("something") for chunk, _ in engine.calls)
-    assert all(settings["continuous"] is True for _, settings in engine.calls)
+    assert all(settings["continuous"] is False for _, settings in engine.calls)
 
 
 def test_oversized_sentence_uses_clause_punctuation_not_spaces(tmp_path):
@@ -260,6 +309,8 @@ def test_engine_exception_is_a_nonzero_command_failure(tmp_path):
     input_path.write_text("Controlled text.", encoding="utf-8")
 
     class BrokenEngine:
+        tokenizer = FakeTokenizer()
+
         def create(self, *_args, **_kwargs):
             raise RuntimeError("injected engine failure")
 

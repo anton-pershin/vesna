@@ -197,7 +197,7 @@ def main() -> None:
     parser.add_argument("--article-title-contains", default="Example Domain")
     parser.add_argument("--article-text-contains", default="documentation examples")
     parser.add_argument("--markdown-file", required=True)
-    parser.add_argument("--voice-id", default="kokoro-en-gb-george-continuous-500-onset100-beb0d184")
+    parser.add_argument("--voice-id", default="kokoro-en-gb-george-sentence-500-trim-beb0d184")
     parser.add_argument("--overall-timeout", type=float, default=3600)
     parser.add_argument("--output", required=True)
     args = parser.parse_args()

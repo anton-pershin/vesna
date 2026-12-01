@@ -14,14 +14,14 @@ from kokoro_onnx import Kokoro
 
 MAX_INPUT_CHARS = 4000
 MAX_SEGMENT_CHARS = 500
+MAX_NATIVE_BATCH_TOKENS = 510
 SAMPLE_RATE = 24000
-ONSET_LEAD_IN_FRAMES = int(SAMPLE_RATE * 0.1)
 SENTENCE_END = re.compile(r"[.!?]+[\"'”’]?\s+")
 CLAUSE_END = re.compile(r"[,;:—]\s*")
 
 
 def _segments(text: str) -> list[str]:
-    """Keep sentences intact and use continuous synthesis within each segment."""
+    """Keep sentences intact and synthesize each segment independently."""
     sentences = []
     start = 0
     for match in SENTENCE_END.finditer(text):
@@ -86,7 +86,7 @@ def synthesize(
     max_input_chars: int,
     engine_factory: Callable[[str, str], Any] | None = None,
 ) -> None:
-    """Load one model and stream bounded continuous segments into one PCM WAV."""
+    """Load one model and stream bounded non-continuous segments into one WAV."""
     text = input_path.read_text(encoding="utf-8")
     if not text.strip():
         raise ValueError("input text must not be empty")
@@ -96,6 +96,11 @@ def synthesize(
 
     factory = engine_factory if engine_factory is not None else Kokoro
     engine = factory(str(model_path), str(voices_path))
+    for segment in segments:
+        phonemes = engine.tokenizer.phonemize(segment, "en-gb")
+        tokens = engine.tokenizer.tokenize(phonemes, limit=None)
+        if len(tokens) > MAX_NATIVE_BATCH_TOKENS:
+            raise ValueError("a sentence segment exceeds the 510-token single-batch limit")
     total_frames = 0
     with sf.SoundFile(
         str(output_path),
@@ -114,7 +119,7 @@ def synthesize(
                 trim=True,
                 sentence_pause=sentence_pause,
                 clause_pause=clause_pause,
-                continuous=True,
+                continuous=False,
             )
             samples = np.asarray(samples)
             if (
@@ -124,9 +129,8 @@ def synthesize(
                 or not np.isfinite(samples).all()
             ):
                 raise RuntimeError("Kokoro returned invalid audio")
-            output.write(np.zeros(ONSET_LEAD_IN_FRAMES, dtype=samples.dtype))
             output.write(samples)
-            total_frames += ONSET_LEAD_IN_FRAMES + len(samples)
+            total_frames += len(samples)
     if total_frames == 0:
         raise RuntimeError("Kokoro returned no audio")
 
