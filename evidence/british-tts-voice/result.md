@@ -1,6 +1,6 @@
 # Issue #15 implementation result
 
-**Implementation revision**: `a6449bb29b43a02d525e519536a954e7ca835c45`
+**Implementation revision**: `3332c56fa7a01f38e35e9bf6398942d9808c0319`
 
 **Result**: technical, resource, and regression checks pass. The revised prosody listening decision is pending, and the PR remains draft. There is no separate validation subproject, so full validation is not applicable.
 
