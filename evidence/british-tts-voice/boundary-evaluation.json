@@ -1,7 +1,7 @@
 {
   "status": "pass",
   "engine": "vesna-kokoro; kokoro-onnx==0.6.1; onnxruntime==1.31.1; numpy==2.5.5; soundfile==0.13.1",
-  "voice_identity": "kokoro-en-gb-george-sentence-500-trim-beb0d184",
+  "voice_identity": "kokoro-en-gb-george-sentence-500-trim-gap500-beb0d184",
   "voice": "bm_george",
   "model": "full-precision Kokoro v1.0",
   "model_sha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
@@ -10,7 +10,11 @@
     "lang": "en-gb",
     "speed": 1.0,
     "trim": true,
-    "sentence_pause": 0.25,
+    "sentence_pause": 0.5,
+    "engine_sentence_pause": 0.0,
+    "join_sentence_gap_seconds": 0.5,
+    "join_clause_gap_seconds": 0.1,
+    "trailing_join_gap": false,
     "clause_pause": 0.1,
     "max_input_chars": 4000,
     "max_segment_characters": 500,
@@ -29,13 +33,13 @@
     "wav_bytes": 25000000
   },
   "final_locked_entry_point": {
-    "wall_seconds": 187.17,
-    "audio_seconds": 271.078792,
-    "wall_per_audio": 0.6905,
-    "wav_bytes": 13011826,
-    "peak_rss_kib": 679356,
-    "peak_rss_bytes": 695660544,
-    "output_sha256": "e4d7ef733e37bbb58214972d3d206bd673ef4a0dff81d8b16ae0dc3ed77f13cf",
+    "wall_seconds": 254.43,
+    "audio_seconds": 287.049333,
+    "wall_per_audio": 0.8864,
+    "wav_bytes": 13778412,
+    "peak_rss_kib": 684456,
+    "peak_rss_bytes": 700882944,
+    "output_sha256": "0549eb9b19234e091e9901fc2797af748dbb30dc2a1f271cb7f8e8abf8548241",
     "format": {
       "programs": [],
       "streams": [
@@ -46,27 +50,27 @@
         }
       ],
       "format": {
-        "duration": "271.078792",
-        "size": "13011826"
+        "duration": "287.049333",
+        "size": "13778412"
       }
     },
     "memory_pass": true,
     "time_pass": true,
     "wav_size_pass": true
   },
-  "margin_to_1gb_bytes": 304339456,
+  "margin_to_1gb_bytes": 299117056,
   "unpunctuated_segment": {
     "input_path": "boundary-unpunctuated-text.txt",
     "input_characters": 395,
     "input_sha256": "d5508ea96191f08987224ccc558d39ce642171f703d35eab8076ad8c35a9ec41",
     "result": {
-      "wall_seconds": 18.75,
+      "wall_seconds": 25.77,
       "audio_seconds": 25.322667,
-      "wall_per_audio": 0.7404,
+      "wall_per_audio": 1.0177,
       "wav_bytes": 1215532,
-      "peak_rss_kib": 942916,
-      "peak_rss_bytes": 965545984,
-      "output_sha256": "2dd128ca0f2f885eb253c67ada20e0928658358dd3e8829081147e5f57ff4f5a",
+      "peak_rss_kib": 948100,
+      "peak_rss_bytes": 970854400,
+      "output_sha256": "05b61c1efab43d078f9a3f85f88418f5b0eb6e35ac88f36aa9831e4886d9ff97",
       "format": {
         "programs": [],
         "streams": [

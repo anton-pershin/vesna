@@ -8,7 +8,7 @@ import wave
 import numpy as np
 import pytest
 
-from vesna.kokoro_main import MAX_INPUT_CHARS, MAX_SEGMENT_CHARS, main
+from vesna.kokoro_main import MAX_INPUT_CHARS, MAX_SEGMENT_CHARS, _join_pause_seconds, main
 
 
 class FakeTokenizer:
@@ -64,7 +64,7 @@ def test_selected_george_settings_and_pcm_wav(tmp_path):
             "speed": 1.0,
             "lang": "en-gb",
             "trim": True,
-            "sentence_pause": 0.25,
+            "sentence_pause": 0.0,
             "clause_pause": 0.1,
             "continuous": False,
         }
@@ -72,10 +72,34 @@ def test_selected_george_settings_and_pcm_wav(tmp_path):
         assert wav.getnchannels() == 1
         assert wav.getframerate() == 24000
         assert wav.getsampwidth() == 2
-        assert wav.getnframes() == 8
+        assert wav.getnframes() == 8 + 12000
         samples = np.frombuffer(wav.readframes(wav.getnframes()), dtype="<i2")
         model_audio = np.array([0, 8192, -8192, 0], dtype="<i2")
-        np.testing.assert_array_equal(samples, np.concatenate([model_audio, model_audio]))
+        expected = np.concatenate(
+            [model_audio, np.zeros(12000, dtype="<i2"), model_audio]
+        )
+        np.testing.assert_array_equal(samples, expected)
+
+
+def test_unicode_ellipsis_creates_a_sentence_join(tmp_path):
+    input_path = tmp_path / "input.txt"
+    output_path = tmp_path / "output.wav"
+    input_path.write_text("Wait… Next.", encoding="utf-8")
+    engine = FakeKokoro("model", "voices", sample=np.ones(2, dtype=np.float32))
+
+    main(arguments(input_path, output_path, tmp_path), engine_factory=lambda *_: engine)
+
+    assert [text for text, _ in engine.calls] == ["Wait…", "Next."]
+    with wave.open(str(output_path), "rb") as wav:
+        assert wav.getnframes() == 4 + 12000
+        samples = np.frombuffer(wav.readframes(wav.getnframes()), dtype="<i2")
+        assert np.all(samples[2:12002] == 0)
+
+
+def test_join_pause_distinguishes_sentences_and_clauses():
+    assert _join_pause_seconds("Ready?", 0.5, 0.1) == 0.5
+    assert _join_pause_seconds("She asked, \"Ready?\"", 0.5, 0.1) == 0.5
+    assert _join_pause_seconds("At last,", 0.5, 0.1) == 0.1
 
 
 @pytest.mark.parametrize(
@@ -116,7 +140,7 @@ def test_long_input_uses_bounded_chunks_without_losing_words(tmp_path):
     normalized_spoken = " ".join(" ".join(chunk for chunk, _ in engine.calls).split())
     assert normalized_spoken == normalized_source
     with wave.open(str(output_path), "rb") as wav:
-        assert wav.getnframes() == 8 * len(engine.calls)
+        assert wav.getnframes() == 8 * len(engine.calls) + 12000 * (len(engine.calls) - 1)
 
 
 def test_unbroken_segment_at_limit_is_accepted(tmp_path):
@@ -237,6 +261,16 @@ def test_oversized_sentence_uses_clause_punctuation_not_spaces(tmp_path):
     normalized_source = " ".join(text.split())
     normalized_spoken = " ".join(" ".join(chunk for chunk, _ in engine.calls).split())
     assert normalized_spoken == normalized_source
+    with wave.open(str(output_path), "rb") as wav:
+        assert wav.getnframes() == 2 * len(engine.calls) + 2400 * (len(engine.calls) - 1)
+        samples = np.frombuffer(wav.readframes(wav.getnframes()), dtype="<i2")
+    offset = 0
+    for index in range(len(engine.calls)):
+        offset += 2
+        if index + 1 < len(engine.calls):
+            assert np.all(samples[offset:offset + 2400] == 0)
+            offset += 2400
+    assert offset == len(samples)
 
 
 @pytest.mark.parametrize("text", ["", " \n\t", "x" * (MAX_INPUT_CHARS + 1)])

@@ -28,7 +28,7 @@ class FakeResponse:
 
 
 class FakeClient:
-    def __init__(self, voice_id="kokoro-en-gb-george-sentence-500-trim-beb0d184", authenticated=True):
+    def __init__(self, voice_id="kokoro-en-gb-george-sentence-500-trim-gap500-beb0d184", authenticated=True):
         self.voice_id = voice_id
         self.authenticated = authenticated
         self.base_url = "https://app.test"
@@ -76,11 +76,11 @@ def test_live_artifact_check_accepts_manifest_with_selected_voice(monkeypatch):
     _, _, audio, checks = module.artifact_data(
         client,
         {"id": "item", "version": "v1"},
-        "kokoro-en-gb-george-sentence-500-trim-beb0d184",
+        "kokoro-en-gb-george-sentence-500-trim-gap500-beb0d184",
     )
 
     assert len(audio) == 1001
-    assert checks["manifest_voice_id"] == "kokoro-en-gb-george-sentence-500-trim-beb0d184"
+    assert checks["manifest_voice_id"] == "kokoro-en-gb-george-sentence-500-trim-gap500-beb0d184"
     assert checks["unauthenticated_artifact_status"] == 401
 
 
@@ -92,6 +92,6 @@ def test_live_artifact_check_rejects_wrong_manifest_voice_before_artifacts():
         module.artifact_data(
             client,
             {"id": "item", "version": "v1"},
-            "kokoro-en-gb-george-sentence-500-trim-beb0d184",
+            "kokoro-en-gb-george-sentence-500-trim-gap500-beb0d184",
         )
     assert client.requests == [("/api/items/item/versions/v1/manifest", None)]

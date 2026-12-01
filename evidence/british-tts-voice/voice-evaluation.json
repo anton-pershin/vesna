@@ -677,10 +677,10 @@
     "claim_limit": "Qualified user acceptance; not a claim of perfect punctuation handling."
   },
   "latest_review": {
-    "comment": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7303509467",
-    "current_voice_identity": "kokoro-en-gb-george-sentence-500-trim-beb0d184",
+    "comment": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7309176834",
+    "current_voice_identity": "kokoro-en-gb-george-sentence-500-trim-gap500-beb0d184",
     "prosody_results": "prosody-review.json",
-    "status": "pending-user-noncontinuous-onset-listening",
-    "note": "Mid-sentence continuity is accepted and tonal scope removed. The 100 ms lead-in failed listening; non-continuous trim=True sentence synthesis is the active onset candidate."
+    "status": "pending-user-sentence-gap-listening",
+    "note": "Continuity and non-continuous onset are accepted; tonal scope is removed. Explicit 0.50-second sentence joins are implemented and awaiting listening acceptance."
   }
 }

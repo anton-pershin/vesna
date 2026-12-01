@@ -96,7 +96,7 @@ def test_kokoro_dependencies_and_bounded_selected_profile():
     assert worker["VESNA_WORKER_LEASE_SECONDS"] == "900"
     assert worker["VESNA_TTS_RESPONSE_MAX_BYTES"] == "25000000"
     assert tts["VESNA_TTS_RESPONSE_MAX_BYTES"] == "25000000"
-    assert worker["VESNA_VOICE_ID"] == "kokoro-en-gb-george-sentence-500-trim-beb0d184"
+    assert worker["VESNA_VOICE_ID"] == "kokoro-en-gb-george-sentence-500-trim-gap500-beb0d184"
 
     command = shlex.split(tts["VESNA_TTS_ENGINE_COMMAND"])
     assert command[0] == "/opt/vesna/venv/bin/vesna-kokoro"
@@ -107,7 +107,7 @@ def test_kokoro_dependencies_and_bounded_selected_profile():
         ("--voices", "/opt/vesna/models/kokoro/voices-v1.0.bin"),
         ("--voice", "bm_george"),
         ("--speed", "1.0"),
-        ("--sentence-pause", "0.25"),
+        ("--sentence-pause", "0.5"),
         ("--clause-pause", "0.1"),
         ("--max-input-chars", "4000"),
     ):
@@ -116,7 +116,7 @@ def test_kokoro_dependencies_and_bounded_selected_profile():
     assert "piper" not in selected_text.lower()
     assert "joe" not in selected_text.lower()
     live_runner = (root / "server" / "application_live_checks.py").read_text(encoding="utf-8")
-    assert 'default="kokoro-en-gb-george-sentence-500-trim-beb0d184"' in live_runner
+    assert 'default="kokoro-en-gb-george-sentence-500-trim-gap500-beb0d184"' in live_runner
     assert 'default=3600' in live_runner
     assert 'manifest["voice_id"] == voice_id' in live_runner
 

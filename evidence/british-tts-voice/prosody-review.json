@@ -2,7 +2,7 @@
   "status": "pending-user-listening",
   "technical_checks": "pass",
   "user_feedback": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7298671390",
-  "latest_user_feedback": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7303509467",
+  "latest_user_feedback": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7309176834",
   "article_url": "https://moresystem02.substack.com/p/at-yc-startup-school-no-one-cares",
   "article_segmentation": {
     "extracted_text_sha256": "a0bb5da900d4d8e1e49a1cafaa07d5d16656886b714ecdad7d9e523930fa5ce5",
@@ -12,7 +12,7 @@
     "all_segments_within_500_character_bound": true,
     "reported_phrase_intact": true
   },
-  "current_voice_identity": "kokoro-en-gb-george-sentence-500-trim-beb0d184",
+  "current_voice_identity": "kokoro-en-gb-george-sentence-500-trim-gap500-beb0d184",
   "single_native_batch_results": "noncontinuous-batch-check.json",
   "settings": {
     "continuous": false,
@@ -20,7 +20,9 @@
     "max_segment_characters": 500,
     "ordinary_space_splits": false,
     "artificial_pitch_shift": false,
-    "onset_lead_in_seconds": 0.0
+    "onset_lead_in_seconds": 0.0,
+    "sentence_join_gap_seconds": 0.5,
+    "clause_join_gap_seconds": 0.1
   },
   "mid_sentence_regression": {
     "input_path": "review-reported-paragraph.txt",
@@ -123,9 +125,45 @@
     "candidate_mode": "noncontinuous-trim",
     "candidate_first_active_frame_seconds": 0.03,
     "candidate_first_phoneme_start_seconds": 0.08666666666666667,
-    "candidate_listening_status": "pending",
-    "listening_status": "pending",
+    "candidate_listening_status": "pass",
+    "candidate_acceptance_comment": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7309176834",
+    "accepted_sample_path": "audio/onset-accepted-then.wav",
+    "accepted_sample_sha256": "d1d41ec20029d0ebc740638f254ff7dab5ea47ab6fd0113623c1b7b4451ddb1c",
+    "current_sample_path": "audio/onset-noncontinuous-then.wav",
+    "acceptance_scope": "The retained accepted_sample_path is the exact user-accepted WAV. current_sample_path is a regenerated gap500-era file and does not inherit sample-specific acceptance.",
+    "listening_status": "pass",
     "note": "The 100 ms lead-in did not resolve the audible defect. The active candidate changes generation mode to non-continuous trim=True; its onset timing differs from continuous synthesis."
+  },
+  "gap_review": {
+    "user_feedback": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7309176834",
+    "previous_voice_identity": "kokoro-en-gb-george-sentence-500-trim-beb0d184",
+    "current_voice_identity": "kokoro-en-gb-george-sentence-500-trim-gap500-beb0d184",
+    "previous_observed_sentence_gaps_seconds": [
+      0.25,
+      0.31
+    ],
+    "configured_sentence_gap_seconds": 0.5,
+    "configured_clause_gap_seconds": 0.1,
+    "engine_sentence_pause": 0.0,
+    "sentence_gap_frames": 12000,
+    "clause_gap_frames": 2400,
+    "trailing_join_gap": false,
+    "previous_samples": [
+      "audio/gap-previous-paragraph.wav",
+      "audio/gap-previous-core.wav"
+    ],
+    "current_samples": [
+      "audio/review-revised-reported-paragraph.wav",
+      "audio/george-core-command.wav"
+    ],
+    "sample_sha256": {
+      "audio/gap-previous-paragraph.wav": "f7b1f30124dd929a174e5040ac0d72e018aa5caeb2acafb5294b9eb2aa69156d",
+      "audio/gap-previous-core.wav": "22b7abbcaf3197de1f6ade291619e84fbc9640b77d8b15d0a44dd4283c96f8b0",
+      "audio/review-revised-reported-paragraph.wav": "cb1c0c25b6c7c4507cab66432c920be09dfe6e90779c6f29412dcc222d8e8b0d",
+      "audio/george-core-command.wav": "1a7e4ecb9109c150279270690d1d0fb0a597e57fa4b2fea420f7a53a303048e2"
+    },
+    "technical_status": "pass",
+    "listening_status": "pending"
   },
   "intonation_regression": {
     "input_path": "review-intonation.txt",
@@ -171,13 +209,13 @@
       "existing_wav_validator": "pass"
     },
     "revised-reported-paragraph": {
-      "wall_seconds": 47.93,
-      "audio_seconds": 50.99125,
-      "wall_per_audio": 0.94,
-      "wav_bytes": 2447624,
-      "peak_rss_kib": 791408,
-      "peak_rss_bytes": 810401792,
-      "output_sha256": "f7b1f30124dd929a174e5040ac0d72e018aa5caeb2acafb5294b9eb2aa69156d",
+      "wall_seconds": 46.52,
+      "audio_seconds": 52.441333,
+      "wall_per_audio": 0.8871,
+      "wav_bytes": 2517228,
+      "peak_rss_kib": 796752,
+      "peak_rss_bytes": 815874048,
+      "output_sha256": "cb1c0c25b6c7c4507cab66432c920be09dfe6e90779c6f29412dcc222d8e8b0d",
       "format": {
         "programs": [],
         "streams": [
@@ -188,8 +226,8 @@
           }
         ],
         "format": {
-          "duration": "50.991250",
-          "size": "2447624"
+          "duration": "52.441333",
+          "size": "2517228"
         }
       },
       "sample_path": "audio/review-revised-reported-paragraph.wav",
@@ -221,13 +259,13 @@
       "existing_wav_validator": "pass"
     },
     "revised-intonation": {
-      "wall_seconds": 11.69,
-      "audio_seconds": 8.646625,
-      "wall_per_audio": 1.352,
-      "wav_bytes": 415082,
-      "peak_rss_kib": 539920,
-      "peak_rss_bytes": 552878080,
-      "output_sha256": "c1e7f2177d9543bad411e3a3b14eb05ee6eb8a059b3a2df594310518f71ad598",
+      "wall_seconds": 11.15,
+      "audio_seconds": 9.106667,
+      "wall_per_audio": 1.2244,
+      "wav_bytes": 437164,
+      "peak_rss_kib": 534924,
+      "peak_rss_bytes": 547762176,
+      "output_sha256": "8e68c03ea6abb1bda333e98f7914796c61b0074ff027cf9f5c50c9f97f032455",
       "format": {
         "programs": [],
         "streams": [
@@ -238,8 +276,8 @@
           }
         ],
         "format": {
-          "duration": "8.646625",
-          "size": "415082"
+          "duration": "9.106667",
+          "size": "437164"
         }
       },
       "sample_path": "audio/review-revised-intonation.wav",
@@ -296,13 +334,13 @@
       "existing_wav_validator": "pass"
     },
     "noncontinuous-onset": {
-      "wall_seconds": 4.91,
-      "audio_seconds": 1.632,
-      "wall_per_audio": 3.0086,
-      "wav_bytes": 78380,
-      "peak_rss_kib": 500216,
-      "peak_rss_bytes": 512221184,
-      "output_sha256": "d1d41ec20029d0ebc740638f254ff7dab5ea47ab6fd0113623c1b7b4451ddb1c",
+      "wall_seconds": 5.53,
+      "audio_seconds": 1.472,
+      "wall_per_audio": 3.7568,
+      "wav_bytes": 70700,
+      "peak_rss_kib": 500300,
+      "peak_rss_bytes": 512307200,
+      "output_sha256": "59f1617e910788e6382c1dae45076ae118ea06e37dbaf46a8ba25b7de794987b",
       "format": {
         "programs": [],
         "streams": [
@@ -313,8 +351,8 @@
           }
         ],
         "format": {
-          "duration": "1.632000",
-          "size": "78380"
+          "duration": "1.472000",
+          "size": "70700"
         }
       },
       "sample_path": "audio/onset-noncontinuous-then.wav",

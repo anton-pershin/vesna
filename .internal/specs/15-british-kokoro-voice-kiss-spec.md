@@ -8,7 +8,7 @@ Only `anton-pershin/vesna` changes. No comourat or other external-repository cha
 
 **R1. Selected British voice**
 
-Use local CPU-only Kokoro v1.0 with the full-precision `kokoro-v1.0.onnx` model and British male voice `bm_george` as the single configured voice for new preparations in the documented development deployment. Use `kokoro-onnx==0.6.1`, `onnxruntime==1.31.1`, `numpy==2.5.5`, `soundfile==0.13.1`, Python 3.12, `lang="en-gb"`, speed 1.0, trimming enabled, sentence pause 0.25 seconds, and clause pause 0.10 seconds. Use voice identity `kokoro-en-gb-george-sentence-500-trim-beb0d184`.
+Use local CPU-only Kokoro v1.0 with the full-precision `kokoro-v1.0.onnx` model and British male voice `bm_george` as the single configured voice for new preparations in the documented development deployment. Use `kokoro-onnx==0.6.1`, `onnxruntime==1.31.1`, `numpy==2.5.5`, `soundfile==0.13.1`, Python 3.12, `lang="en-gb"`, speed 1.0, trimming enabled, sentence-join pause 0.50 seconds, and clause-join pause 0.10 seconds. Use voice identity `kokoro-en-gb-george-sentence-500-trim-gap500-beb0d184`.
 
 Remove Joe and Piper from the selected installation and configuration examples. Historical evidence and existing prepared versions remain unchanged. Do not regenerate existing items.
 
@@ -24,15 +24,19 @@ Keep its audio, manifest, voice identity, downloads, and playback behavior uncha
 
 For the reported article paragraph, keep `didn’t want to actually do something in the world` in one model segment and never end a segment at `something` merely because of a space limit. Preserve all article words in order. The user accepted the revised mid-sentence continuity in the [latest review](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7301845154). The same comment removes the question/exclamation tonal requirement from issue #15. Preserve `.`, `?`, and `!` as text, but no further question/exclamation pitch improvement or listening approval is required.
 
-**B4. Non-continuous sentence onset**
+**B4. Accepted non-continuous sentence onset**
 
-Synthesize every complete sentence/clause segment with `continuous=False` and `trim=True`. Preserve the accepted no-space segmentation. Record that the previous continuous `/ð/` started at 0.000 seconds, that the 100 ms lead-in failed user listening, and that the non-continuous production candidate has a 0.030-second first active frame with reference `/ð/` timing at 0.0867 seconds. Do not claim success until the user confirms the non-continuous onset.
+Synthesize every complete sentence/clause segment with `continuous=False` and `trim=True`. The user accepted this onset in the [latest review](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7309176834). Preserve original continuous and failed lead-in records only as history; do not restore either approach.
+
+**B5. Natural sentence-join gaps**
+
+Set the configured sentence pause to 0.50 seconds. Pass `sentence_pause=0.0` to each one-sentence Kokoro call and add explicit digital silence between segments instead: exactly 0.50 seconds after sentence-ending punctuation, exactly 0.10 seconds after a forced clause split, and no added join gap after the final segment. Detect sentence marks through closing straight or curly quotes. Preserve the accepted non-continuous onset and no-space segmentation. Publish previous/new audio; the user must accept the new gap before completion.
 
 **R2. Reproducible local engine command**
 
 Add a small Vesna-owned command entry point that accepts a UTF-8 input-file path, WAV-output path, model path, voice-asset path, and voice name. It must call Kokoro with the R1 settings and write non-empty, finite, mono 24,000 Hz PCM-16 WAV. Use the default `Kokoro` CPU session; custom arena, memory-pattern, and thread settings were measured and rejected because they increased peak memory.
 
-Split input into individual sentences. If one sentence exceeds 500 characters, split it at the latest available clause punctuation before that bound; never split at an ordinary space. Reject an over-500-character sentence with no sentence/clause boundary before loading the model. After model loading but before any inference or output creation, phonemize and tokenize every segment and reject any segment over 510 tokens. Thus every accepted non-continuous segment uses one native Kokoro batch and cannot be split internally at a word gap. Load the model once per input paragraph and stream each sentence/clause segment into one output WAV. Chunking must not drop or reorder words. Use `continuous=False` with `trim=True` for every segment so each sentence receives Kokoro's non-continuous onset rather than the continuous cold onset. The 100 ms lead-in experiment was rejected by user listening and must not remain in the implementation. Preserve `.`, `?`, and `!` in their complete sentence context; pause settings control timing only and must not replace one mark with another. Do not add artificial pitch shifts or a synthetic onset lead-in. Regenerate the final George command-adapter samples through this exact implementation so the durable evidence does not confuse earlier candidate selection with the deployed prosody path.
+Split input into individual sentences. If one sentence exceeds 500 characters, split it at the latest available clause punctuation before that bound; never split at an ordinary space. Reject an over-500-character sentence with no sentence/clause boundary before loading the model. After model loading but before any inference or output creation, phonemize and tokenize every segment and reject any segment over 510 tokens. Thus every accepted non-continuous segment uses one native Kokoro batch and cannot be split internally at a word gap. Load the model once per input paragraph and stream each sentence/clause segment into one output WAV. Chunking must not drop or reorder words. Use `continuous=False` with `trim=True` for every segment. Pass `sentence_pause=0.0` to Kokoro and apply configured join gaps explicitly after each returned segment: 0.50 seconds after `.`, `?`, `!`, or `…`, including through closing quotes; 0.10 seconds after a forced clause boundary; no gap after the final segment. Preserve `.`, `?`, and `!` in their complete sentence context; pause settings control timing only and must not replace one mark with another. Do not add artificial pitch shifts or a synthetic onset lead-in. Regenerate the final George command-adapter samples through this exact implementation so the durable evidence does not confuse earlier candidate selection with the deployed prosody path.
 
 Reject empty input, input longer than 4,000 characters, invalid settings, and engine failures with a non-zero exit status. Do not place source text in process arguments, use a shell, access a network service during synthesis, or expose a public listener.
 
@@ -52,7 +56,7 @@ A real 4,000-character-or-less boundary sample must complete within 600 seconds,
 
 Store the matched evaluation in `evidence/british-tts-voice/`. Include at least Cori, Emma, and George as British candidates and Joe as the baseline, identical source paragraphs, all three-run measurements, durable third-run WAV samples, SHA-256 hashes, model identities and settings, dependency versions, generation-time/audio-duration ratios, and maximum peak RSS. Show the 1 GB comparison for every candidate. Link the user's George selection and record the qualified punctuation and dynamics judgement.
 
-Add the real selected-engine boundary result, the bounded unpunctuated-segment result, and real reported-article and Markdown preparation evidence. Retain previous/revised audio for the exact mid-sentence pause excerpt, statement/question/exclamation history, and the new `Then we go home.` onset comparison. Record the user's accepted continuity and removed tonal requirement explicitly. Identify the Vesna commit, commands, environment, user review link, and explicit pass/fail/blocked/pending outcomes. An unperformed check or missing required onset listening decision is not a pass.
+Add the real selected-engine boundary result, the bounded unpunctuated-segment result, and real reported-article and Markdown preparation evidence. Retain previous/new audio for the exact mid-sentence pause excerpt, accepted non-continuous onset, and new 0.50-second sentence-gap comparison. Record the user's accepted continuity, accepted onset, removed tonal requirement, and pending gap decision explicitly. Identify the Vesna commit, commands, environment, user review link, and explicit pass/fail/blocked/pending outcomes. An unperformed check or missing required sentence-gap listening decision is not a pass.
 
 **R6. Focused compatibility and documentation**
 
@@ -62,7 +66,7 @@ Update the README, server documentation, deployment instructions, environment ex
 
 **T1. Kokoro command unit tests**
 
-Use controlled fake Kokoro objects and temporary files. Verify exact R1 engine arguments, including `continuous=False` and `trim=True`, UTF-8 input handling, mono PCM-16 output, and exact retention of each fake segment's model samples without an inserted lead-in. Verify valid output acceptance, empty and over-4,000-character rejection, invalid speed/pause/limit rejection, missing output, non-finite audio, and non-zero failure behavior. Verify that sentences remain intact, the exact reported `something in the world` phrase is not split, oversized sentences use only clause punctuation, and an over-500-character sentence without a boundary fails before model loading and a 511-token fake segment fails before inference or output creation. Verify that both matched listening texts preserve their words and that `.`, `?`, and `!` remain unchanged. Assert that text is read from the input path and is not added to argv. Cover R1, R2, B1, B3, and the engine side of R4.
+Use controlled fake Kokoro objects and temporary files. Verify exact R1 engine arguments, including `continuous=False`, `trim=True`, and engine `sentence_pause=0.0`, UTF-8 input handling, mono PCM-16 output, exact 12,000-frame sentence joins, 2,400-frame clause joins, and no trailing join gap. Verify valid output acceptance, empty and over-4,000-character rejection, invalid speed/pause/limit rejection, missing output, non-finite audio, and non-zero failure behavior. Verify that sentences remain intact, the exact reported `something in the world` phrase is not split, oversized sentences use only clause punctuation, and an over-500-character sentence without a boundary fails before model loading and a 511-token fake segment fails before inference or output creation. Verify that both matched listening texts preserve their words and that `.`, `?`, and `!` remain unchanged. Assert that text is read from the input path and is not added to argv. Cover R1, R2, B1, B3, and the engine side of R4.
 
 **T2. Deployment and dependency contract tests**
 
@@ -92,9 +96,13 @@ Confirm that the durable record contains all required candidates, texts, samples
 
 Retain previous and revised audio for the exact reported article paragraph and the historical statement/question/exclamation set. Verify through unit tests and segmentation records that no ordinary-space split occurs. Record the user's mid-sentence acceptance as pass and the question/exclamation requirement as removed; these items no longer block completion. Cover B3 and R5.
 
-**T9. Non-continuous sentence-onset review**
+**T9. Accepted non-continuous sentence onset**
 
-Record original continuous, failed 100 ms lead-in, and non-continuous trimmed `Then we go home.` audio, raw timing provenance, single-native-batch audit, refreshed direct/generic samples and boundaries, and the full fresh article. Publish the samples for the user. If the user has not confirmed the non-continuous onset, record it as pending and keep the PR draft. Cover B4, R2, and R5.
+Retain original continuous, failed 100 ms lead-in, the exact user-accepted `audio/onset-accepted-then.wav`, and regenerated current onset audio as a separately identified file. Record the user's onset acceptance as pass; no further onset work is required. Cover B4 and R5.
+
+**T10. Sentence-gap review**
+
+Record previous and new exact-paragraph/core audio, exact join-frame unit checks, refreshed direct/generic samples and boundaries, and the full fresh article. Publish the comparison. If the user has not accepted the 0.50-second sentence gap, record it as pending and keep the PR draft. Cover B5, R2, and R5.
 
 ### 3. High-level solution design
 
@@ -154,13 +162,14 @@ flowchart LR
   Input["Listening paragraph<br/>UTF-8 · at most 4,000 chars"] --> Adapter["Existing loopback TTS adapter"]
   Adapter -->|input/output file placeholders| Command["Existing CommandSpeechEngine<br/>600-second timeout · 25 MB limit"]
   Command --> CLI["New vesna-kokoro command<br/>non-continuous sentence/clause segments<br/>500-char bound · no space splits"]
-  CLI --> Kokoro["kokoro-onnx 0.6.1 · continuous=False · trim=True<br/>full-precision v1.0 · bm_george<br/>en-gb · speed 1.0<br/>0.25 s sentence · 0.10 s clause pauses"]
-  Kokoro --> WAV["Mono PCM-16 WAV<br/>24,000 Hz"]
+  CLI --> Kokoro["kokoro-onnx 0.6.1 · continuous=False · trim=True<br/>engine sentence_pause=0.0<br/>en-gb · speed 1.0"]
+  Kokoro --> Join["Explicit joins<br/>0.50 s sentence · 0.10 s clause<br/>none after final segment"]
+  Join --> WAV["Mono PCM-16 WAV<br/>24,000 Hz"]
   WAV --> Validate["Existing WAV validation"]
-  Validate --> Cache["Existing voice-keyed stage cache<br/>kokoro-en-gb-george-sentence-500-trim-beb0d184"]
+  Validate --> Cache["Existing voice-keyed stage cache<br/>kokoro-en-gb-george-sentence-500-trim-gap500-beb0d184"]
   Cache --> Assemble["Existing audio assembly<br/>paragraph timings preserved"]
   classDef changed fill:#c7f9cc,stroke:#16732d,stroke-width:2px;
-  class CLI,Kokoro changed;
+  class CLI,Kokoro,Join changed;
 ```
 
 Installation downloads the pinned full-precision model, voice table, Apache-2.0 license, and upstream voice information, verifies their hashes, and installs them outside source control. Deployment examples configure only the worker to call loopback TTS. Existing published artifacts are read-only during this change. New and retried stages use the new voice identity, which invalidates earlier voice-specific cache entries through the existing worker rule.

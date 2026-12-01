@@ -16,7 +16,8 @@ MAX_INPUT_CHARS = 4000
 MAX_SEGMENT_CHARS = 500
 MAX_NATIVE_BATCH_TOKENS = 510
 SAMPLE_RATE = 24000
-SENTENCE_END = re.compile(r"[.!?]+[\"'”’]?\s+")
+SENTENCE_END = re.compile(r"[.!?…]+[\"'”’]?\s+")
+SENTENCE_MARKS = frozenset(".!?…")
 CLAUSE_END = re.compile(r"[,;:—]\s*")
 
 
@@ -55,6 +56,11 @@ def _segments(text: str) -> list[str]:
         if remaining:
             result.append(remaining)
     return result
+
+
+def _join_pause_seconds(segment: str, sentence_pause: float, clause_pause: float) -> float:
+    terminal = segment.rstrip(" \t\r\n\"'”’")[-1:]
+    return sentence_pause if terminal in SENTENCE_MARKS else clause_pause
 
 
 def _validate_settings(
@@ -110,14 +116,14 @@ def synthesize(
         subtype="PCM_16",
         format="WAV",
     ) as output:
-        for segment in segments:
+        for index, segment in enumerate(segments):
             samples, sample_rate = engine.create(
                 segment,
                 voice=voice,
                 speed=speed,
                 lang="en-gb",
                 trim=True,
-                sentence_pause=sentence_pause,
+                sentence_pause=0.0,
                 clause_pause=clause_pause,
                 continuous=False,
             )
@@ -131,6 +137,11 @@ def synthesize(
                 raise RuntimeError("Kokoro returned invalid audio")
             output.write(samples)
             total_frames += len(samples)
+            if index + 1 < len(segments):
+                pause = _join_pause_seconds(segment, sentence_pause, clause_pause)
+                gap_frames = int(pause * SAMPLE_RATE)
+                output.write(np.zeros(gap_frames, dtype=samples.dtype))
+                total_frames += gap_frames
     if total_frames == 0:
         raise RuntimeError("Kokoro returned no audio")
 
@@ -147,7 +158,7 @@ def main(
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--speed", type=float, default=1.0)
-    parser.add_argument("--sentence-pause", type=float, default=0.25)
+    parser.add_argument("--sentence-pause", type=float, default=0.5)
     parser.add_argument("--clause-pause", type=float, default=0.1)
     parser.add_argument("--max-input-chars", type=int, default=MAX_INPUT_CHARS)
     arguments = parser.parse_args(argv)
