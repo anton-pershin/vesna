@@ -36,7 +36,7 @@ Use a clean checkout at `/opt/vesna`:
 ```sh
 sudo git clone https://github.com/anton-pershin/vesna.git /opt/vesna
 cd /opt/vesna
-git checkout cf0d7b41cd966d7e95f3eab595e1dac5ac618490
+git checkout ee00439c9eb530a62a69b56098777673d85c2e66
 UV_PROJECT_ENVIRONMENT=/opt/vesna/venv uv sync --project server --extra tts --locked
 bash deploy/install_kokoro_model.sh
 ```

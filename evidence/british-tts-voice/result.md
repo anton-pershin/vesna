@@ -1,6 +1,6 @@
 # Issue #15 implementation result
 
-**Implementation revision**: `cf0d7b41cd966d7e95f3eab595e1dac5ac618490`
+**Implementation revision**: `ee00439c9eb530a62a69b56098777673d85c2e66`
 
 **Result**: technical, resource, regression, accepted-continuity, and accepted-onset checks pass. The 0.50-second sentence-gap listening decision is pending, and the PR remains draft. There is no separate validation subproject, so full validation is not applicable.
 
