@@ -141,7 +141,7 @@ def test_kokoro_installer_pins_and_verifies_every_asset():
 def test_deployment_guide_pins_reviewed_revision_and_browser_sample():
     root = Path(__file__).parents[2]
     guide = (root / "deploy" / "README.md").read_text(encoding="utf-8")
-    assert "git checkout 805e70df1793cdb858fa6ddb3f5bcb47a35535d2" in guide
+    assert "git checkout cf0d7b41cd966d7e95f3eab595e1dac5ac618490" in guide
     assert "git checkout main" not in guide
     assert "export VESNA_SAMPLE_TITLE=live-sample" in guide
     assert "After the live source runner has prepared `live-sample.markdown`" in guide

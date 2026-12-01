@@ -1,6 +1,6 @@
 # Issue #15 implementation result
 
-**Implementation revision**: `805e70df1793cdb858fa6ddb3f5bcb47a35535d2`
+**Implementation revision**: `cf0d7b41cd966d7e95f3eab595e1dac5ac618490`
 
 **Result**: technical, resource, regression, and accepted-continuity checks pass. The 100 ms lead-in failed listening; non-continuous trimmed sentence synthesis is the active onset candidate. Its listening decision is pending, and the PR remains draft. There is no separate validation subproject, so full validation is not applicable.
 
