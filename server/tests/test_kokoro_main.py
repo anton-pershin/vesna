@@ -8,7 +8,7 @@ import wave
 import numpy as np
 import pytest
 
-from vesna.kokoro_main import MAX_INPUT_CHARS, MAX_SEGMENT_CHARS, main
+from vesna.kokoro_main import MAX_INPUT_CHARS, MAX_SEGMENT_CHARS, ONSET_LEAD_IN_FRAMES, main
 
 
 class FakeKokoro:
@@ -63,7 +63,19 @@ def test_selected_george_settings_and_pcm_wav(tmp_path):
         assert wav.getnchannels() == 1
         assert wav.getframerate() == 24000
         assert wav.getsampwidth() == 2
-        assert wav.getnframes() == 8
+        assert wav.getnframes() == 8 + 2 * ONSET_LEAD_IN_FRAMES
+        assert ONSET_LEAD_IN_FRAMES == 2400
+        samples = np.frombuffer(wav.readframes(wav.getnframes()), dtype="<i2")
+        model_audio = np.array([0, 8192, -8192, 0], dtype="<i2")
+        expected = np.concatenate(
+            [
+                np.zeros(2400, dtype="<i2"),
+                model_audio,
+                np.zeros(2400, dtype="<i2"),
+                model_audio,
+            ]
+        )
+        np.testing.assert_array_equal(samples, expected)
 
 
 @pytest.mark.parametrize(
@@ -104,7 +116,7 @@ def test_long_input_uses_bounded_chunks_without_losing_words(tmp_path):
     normalized_spoken = " ".join(" ".join(chunk for chunk, _ in engine.calls).split())
     assert normalized_spoken == normalized_source
     with wave.open(str(output_path), "rb") as wav:
-        assert wav.getnframes() == 8 * len(engine.calls)
+        assert wav.getnframes() == len(engine.calls) * (8 + ONSET_LEAD_IN_FRAMES)
 
 
 def test_unbroken_segment_at_limit_is_accepted(tmp_path):

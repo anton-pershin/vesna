@@ -28,7 +28,7 @@ def test_matched_listening_evidence_is_complete_and_within_memory_limit():
         "https://github.com/anton-pershin/vesna/issues/15#issuecomment-"
     )
     assert evaluation["latest_review"]["current_voice_identity"] == (
-        "kokoro-en-gb-george-continuous-500-beb0d184"
+        "kokoro-en-gb-george-continuous-500-onset100-beb0d184"
     )
     for candidate in evaluation["candidates"]:
         for text_name, item in candidate["texts"].items():
@@ -112,7 +112,7 @@ def test_prosody_review_separates_technical_fix_from_listening_decision():
     assert review["status"] in {"pending-user-listening", "pass"}
     listening_states = [
         review["mid_sentence_regression"]["listening_status"],
-        review["intonation_regression"]["question_and_exclamation_listening_status"],
+        review["onset_regression"]["listening_status"],
     ]
     if review["status"] == "pending-user-listening":
         assert any(state == "pending" for state in listening_states)
@@ -129,6 +129,30 @@ def test_prosody_review_separates_technical_fix_from_listening_decision():
     intonation = review["intonation_regression"]
     assert intonation["terminal_marks"] == [".", "?", "!"]
     assert intonation["punctuation_preservation_status"] == "pass"
+    assert intonation["question_and_exclamation_listening_status"] == "removed"
+    onset = review["onset_regression"]
+    assert onset["previous_first_active_frame_seconds"] == 0.0
+    assert onset["previous_first_phoneme"]["phoneme"] == "ð"
+    assert onset["previous_first_phoneme"]["start"] == 0.0
+    assert onset["lead_in_seconds"] == 0.1
+    assert onset["lead_in_frames"] == 2400
+    assert onset["fixed_first_active_frame_seconds"] == 0.1
+    assert onset["leading_silence_verified"] is True
+    assert onset["model_audio_discarded_by_lead_in"] is False
+    assert onset["technical_status"] == "pass"
+    raw_continuous = load("onset-continuous-timing.json")
+    raw_trimmed = load("onset-noncontinuous-trimmed-timing.json")
+    assert raw_continuous["first_timings"][0] == onset["previous_first_phoneme"]
+    assert raw_continuous["first_active_frame_seconds"] == 0.0
+    assert raw_trimmed["first_timings"][0]["start"] == onset[
+        "noncontinuous_trimmed_reference"
+    ]["first_phoneme_start_seconds"]
+    assert len(load("onset-noncontinuous-untrimmed-timing.json")["first_timings"]) > 0
+    duration_delta = (
+        review["samples"]["fixed-onset"]["audio_seconds"]
+        - review["samples"]["current-onset"]["audio_seconds"]
+    )
+    assert abs(duration_delta - 0.1) < 0.000001
     article = review["article_segmentation"]
     assert article["paragraphs"] == 31
     assert article["segments"] > article["paragraphs"]
@@ -145,7 +169,7 @@ def test_prosody_review_separates_technical_fix_from_listening_decision():
 
 def test_real_article_and_markdown_used_verified_george_manifests():
     live = load("live-preparation-results.json")
-    assert live["tts_voice_id"] == "kokoro-en-gb-george-continuous-500-beb0d184"
+    assert live["tts_voice_id"] == "kokoro-en-gb-george-continuous-500-onset100-beb0d184"
     assert [item["check"] for item in live["results"]] == ["article_live", "markdown_live"]
     for item in live["results"]:
         assert item["status"] == "pass"
@@ -179,6 +203,12 @@ def test_real_article_and_markdown_used_verified_george_manifests():
     initial = load("live-preparation-initial.json")
     assert initial["tts_voice_id"] == "kokoro-en-gb-george-beb0d184"
     assert initial["results"][0]["source_url"] == "https://example.com/"
+    continuous = load("live-preparation-continuous.json")
+    assert continuous["tts_voice_id"] == "kokoro-en-gb-george-continuous-500-beb0d184"
+    assert "substack.com" in continuous["results"][0]["source_url"]
+    continuous_audio = continuous["results"][0]["durable_audio_path"]
+    assert continuous_audio == "audio/review-continuous-article.mp3"
+    assert sha256(EVIDENCE / continuous_audio) == continuous["results"][0]["audio_sha256"]
 
 
 def test_model_installation_verified_all_selected_assets():

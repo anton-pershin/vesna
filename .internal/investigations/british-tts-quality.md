@@ -20,7 +20,9 @@ The historical baseline is Piper `en_US-joe-medium` with `piper-tts==1.8.0`. Ear
 
 The user selected **full-precision Kokoro v1.0 `bm_george`** on 2026-11-30. The [selection comment](https://github.com/anton-pershin/vesna/issues/15#issuecomment-7279938249) says George is much better than Joe, respects punctuation to a certain extent, and has acceptable voice dynamics. This is a qualified acceptance, not a claim of perfect punctuation handling.
 
-Spec 15 defines the implementation. The initial revision used 150-character streaming chunks. A [PR review](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7298671390) then identified a reproducible ordinary-space split between `something` and `in`, plus unacceptable question/exclamation prosody. The current revision uses `continuous=True` on individual sentence/clause segments of at most 500 characters, with no ordinary-space splits. It keeps the 4,000-character input limit, 600-second TTS deadlines, 900-second worker lease, and 25,000,000-byte WAV limit. Its voice identity is `kokoro-en-gb-george-continuous-500-beb0d184`, so old cached segments are not reused.
+Spec 15 defines the implementation. The initial revision used 150-character streaming chunks. A [PR review](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7298671390) then identified a reproducible ordinary-space split between `something` and `in`, plus unacceptable question/exclamation prosody. The current revision uses `continuous=True` on individual sentence/clause segments of at most 500 characters, with no ordinary-space splits. It keeps the 4,000-character input limit, 600-second TTS deadlines, 900-second worker lease, and 25,000,000-byte WAV limit. Its voice identity is `kokoro-en-gb-george-continuous-500-onset100-beb0d184`, so old cached segments are not reused.
+
+The [next user review](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7301845154) accepted mid-sentence continuity and removed question/exclamation tonal quality from scope. It reported that a sentence-initial `/ð/` could be skipped. Timing showed `/ð/` present from 0.000 to 0.050 seconds in the continuous WAV. The current command therefore prepends exactly 100 ms of silence before every segment's retained model audio.
 
 ### Contexts
 
@@ -36,6 +38,7 @@ Spec 15 defines the implementation. The initial revision used 150-character stre
 | C8 | Prosody review: current/native/sentence/continuous/sentence-continuous variants | Exact reported excerpt, intonation set, normal boundary, and unpunctuated long sentence | Same as C7 | C7 |
 | C9 | Misaki British G2P with Kokoro | Short intonation and reported excerpt; spaCy non-transformer model | Same hardware; Misaki 0.9.4 plus its PyTorch/CUDA dependency set | C8 |
 | C10 | Final no-packing continuous sentence/clause command | Exact reported paragraph, intonation, matched samples, normal boundary, and 495-character unpunctuated segment | Same as C7 | C8 |
+| C11 | C10 plus 100 ms digital-silence lead-in per segment | Exact `Then we go home.` onset, refreshed matched samples and boundaries, full article | Same as C7 | C10 |
 
 ### Current understanding
 
@@ -53,12 +56,12 @@ Spec 15 defines the implementation. The initial revision used 150-character stre
 - Whole-text continuous synthesis and a 3,994-character unpunctuated continuous sentence exceeded 1 GB. Misaki also exceeded 1 GB on short inputs and added large PyTorch/CUDA dependencies. Both paths were rejected.
 - Packing sentences into 500-character continuous segments reached 1,114,440 KiB on the reported paragraph and was rejected. One continuous call per sentence avoided that growth in the measured samples.
 - The final no-packing command passes the normal boundary in 237.19 seconds at 684,980 KiB (701,419,520 bytes), and a 495-character unpunctuated sentence in 34.09 seconds at 901,932 KiB (923,578,368 bytes). An over-500-character sentence without a boundary fails before model loading.
-- A fresh full-article run prepared all 31 reported Substack paragraphs and four Markdown paragraphs through loopback, with 35 successful TTS requests and the revised voice identity in both manifests. Both fresh MP3 files decoded completely. The revised public article MP3 is retained; the initial example.com record is preserved separately.
+- The previous continuous `Then we go home.` sample had `/ð/` at 0.000–0.050 seconds. The fixed production WAV starts with exactly 2,400 zero PCM frames and its first active frame is at 0.100 seconds. The fixed sample is exactly 100 ms longer; no model audio is discarded by the lead-in.
 
 #### Tentative or unresolved
 
 - The listening selection covers the unchunked candidate samples. Final command-adapter samples are retained separately so the chunking path is transparent. No new subjective superiority claim is made for those regenerated samples.
-- The latest question/exclamation listening decision is pending. Continuous context and unchanged punctuation are verified, but Kokoro exposes no direct intonation control and no pitch improvement is claimed.
+- Mid-sentence continuity is accepted and question/exclamation tonal quality is removed from scope. The remaining listening decision is whether the 100 ms lead-in makes each sentence onset complete; it is pending.
 - The 1 GB result applies to the recorded boundary text and sequential execution, not to arbitrary text or concurrent requests.
 - No new target-phone or Chromium device result is claimed for this engine-only change. Existing deterministic playback and assembly regressions passed.
 
@@ -87,7 +90,10 @@ Spec 15 defines the implementation. The initial revision used 150-character stre
 | E19 | Measure a bounded unpunctuated continuous segment | C8 | 495 characters; 48.57 seconds; 902,280 KiB | A 500-character segment bound passed this experiment at 923,934,720 bytes; retain for final production verification. |
 | E20 | Test packed 500-character continuous segments | C10 | Reported paragraph reached 1,114,440 KiB; matched samples also used more memory than sentence-level calls | Reject packing. Use one continuous call per sentence, with clause splitting only when required. |
 | E21 | Verify final no-packing production command | C10 | Reported paragraph 788,376 KiB; normal boundary 237.19 seconds and 684,980 KiB; 495-character segment 34.09 seconds and 901,932 KiB; overlong unpunctuated input rejected before synthesis | Resource and segmentation checks pass. Keep the new voice identity and publish previous/revised listening samples. |
-| E22 | Run the full reported article through the real service | C10 | `../../evidence/british-tts-voice/live-preparation-results.json`: 31 Substack paragraphs plus four Markdown paragraphs, 35 successful loopback requests, fresh continuous-voice manifests, complete MP3 decodes, revised public article MP3 | T6 passes on fresh evidence. The launcher postcheck initially read the obsolete result path; independent validation confirmed the actual fresh outputs. Preserve the initial example.com record separately. |
+| E22 | Run the full reported article through the real service | C10 | `../../evidence/british-tts-voice/live-preparation-continuous.json`: 31 Substack paragraphs plus four Markdown paragraphs, 35 successful loopback requests, continuous-voice manifests, complete MP3 decodes | Historical continuous run passed. Preserve it separately while testing onset protection. |
+| E23 | Diagnose sentence-onset clipping | C11 | Continuous `/ð/` timing 0.000–0.050 seconds; non-continuous trimmed reference first phoneme 0.0867 seconds; first active continuous frame 0.0 | The phoneme was present but unprotected at sample zero. Prepend silence rather than replacing model audio or abandoning accepted continuous synthesis. |
+| E24 | Verify the 100 ms lead-in in production | C11 | Fixed onset first active frame 0.100 seconds; 2,400 zero PCM frames; fixed sample exactly 100 ms longer; refreshed normal boundary 373.76 seconds and 679,600 KiB; 495-character segment 56.08 seconds and 896,992 KiB | Technical onset and resource checks pass. Publish previous/fixed audio and request user onset listening. |
+| E25 | Run fresh full article with onset protection | C11 | `../../evidence/british-tts-voice/live-preparation-results.json`: 31 Substack paragraphs plus four Markdown paragraphs, 35 successful requests, fresh onset100 manifests, complete MP3 decodes; article 6,411,309 bytes, Markdown 275,181 bytes | T6 passes on fresh onset100 evidence. Historical continuous evidence retains its own JSON and MP3 paths. |
 
 ### Next candidates
 
@@ -95,7 +101,7 @@ Spec 15 defines the implementation. The initial revision used 150-character stre
 - [x] Complete real article and punctuation/Vesna-vocabulary Markdown preparation with verified George manifests.
 - [x] Run all deterministic and syntax checks and record the evidence.
 - [x] Replace ordinary-space chunks with bounded continuous sentence/clause synthesis and repeat resource boundaries.
-- [ ] Obtain the user's listening decision on the revised mid-sentence continuity and question/exclamation prosody. Keep the PR draft until then.
+- [ ] Obtain the user's listening decision on complete sentence onsets after the 100 ms lead-in. Keep the PR draft until then.
 
 ### Linked specs
 

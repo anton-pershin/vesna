@@ -15,6 +15,7 @@ from kokoro_onnx import Kokoro
 MAX_INPUT_CHARS = 4000
 MAX_SEGMENT_CHARS = 500
 SAMPLE_RATE = 24000
+ONSET_LEAD_IN_FRAMES = int(SAMPLE_RATE * 0.1)
 SENTENCE_END = re.compile(r"[.!?]+[\"'”’]?\s+")
 CLAUSE_END = re.compile(r"[,;:—]\s*")
 
@@ -123,8 +124,9 @@ def synthesize(
                 or not np.isfinite(samples).all()
             ):
                 raise RuntimeError("Kokoro returned invalid audio")
+            output.write(np.zeros(ONSET_LEAD_IN_FRAMES, dtype=samples.dtype))
             output.write(samples)
-            total_frames += len(samples)
+            total_frames += ONSET_LEAD_IN_FRAMES + len(samples)
     if total_frames == 0:
         raise RuntimeError("Kokoro returned no audio")
 

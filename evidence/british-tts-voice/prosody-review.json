@@ -2,6 +2,7 @@
   "status": "pending-user-listening",
   "technical_checks": "pass",
   "user_feedback": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7298671390",
+  "latest_user_feedback": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7301845154",
   "article_url": "https://moresystem02.substack.com/p/at-yc-startup-school-no-one-cares",
   "article_segmentation": {
     "extracted_text_sha256": "a0bb5da900d4d8e1e49a1cafaa07d5d16656886b714ecdad7d9e523930fa5ce5",
@@ -11,12 +12,14 @@
     "all_segments_within_500_character_bound": true,
     "reported_phrase_intact": true
   },
-  "current_voice_identity": "kokoro-en-gb-george-continuous-500-beb0d184",
+  "current_voice_identity": "kokoro-en-gb-george-continuous-500-onset100-beb0d184",
   "settings": {
     "continuous": true,
     "max_segment_characters": 500,
     "ordinary_space_splits": false,
-    "artificial_pitch_shift": false
+    "artificial_pitch_shift": false,
+    "onset_lead_in_seconds": 0.1,
+    "onset_lead_in_frames": 2400
   },
   "mid_sentence_regression": {
     "input_path": "review-reported-paragraph.txt",
@@ -82,7 +85,40 @@
     "previous_split_between_something_and_in": true,
     "revised_phrase_intact": true,
     "segmentation_status": "pass",
-    "listening_status": "pending"
+    "listening_status": "pass",
+    "acceptance_comment": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7301845154"
+  },
+  "onset_regression": {
+    "input_path": "onset-sample-text.txt",
+    "input_sha256": "2f896d352be853e7fe1f7f29382d60032316cd1e70a9426246aeee9c98a0250f",
+    "previous_first_active_frame_seconds": 0.0,
+    "previous_first_phoneme": {
+      "phoneme": "ð",
+      "start": 0.0,
+      "end": 0.05
+    },
+    "noncontinuous_trimmed_reference": {
+      "first_active_frame_seconds": 0.03,
+      "first_phoneme_start_seconds": 0.08666666666666667
+    },
+    "lead_in_seconds": 0.1,
+    "lead_in_frames": 2400,
+    "fixed_first_active_frame_seconds": 0.1,
+    "leading_silence_verified": true,
+    "model_audio_discarded_by_lead_in": false,
+    "model_audio_retention_evidence": "Implementation write order and exact PCM unit test. Previous and fixed WAVs are separate inference outputs and are not expected to have byte-identical model portions.",
+    "timing_provenance": {
+      "method": "Pinned kokoro-onnx 0.6.1 Kokoro.create_timed with continuous=True/False and trim variants; raw records retained.",
+      "activity_method": "10 ms RMS frames with -45 dB threshold relative to maximum RMS",
+      "raw_records": [
+        "onset-continuous-timing.json",
+        "onset-noncontinuous-trimmed-timing.json",
+        "onset-noncontinuous-untrimmed-timing.json"
+      ]
+    },
+    "technical_status": "pass",
+    "listening_status": "pending",
+    "note": "The first /ð/ was present at time zero and could be skipped by playback startup. The fix prepends silence; it does not synthesize a replacement phoneme."
   },
   "intonation_regression": {
     "input_path": "review-intonation.txt",
@@ -98,8 +134,8 @@
       "They broke their backs lifting Moloch to Heaven!"
     ],
     "punctuation_preservation_status": "pass",
-    "question_and_exclamation_listening_status": "pending",
-    "note": "Kokoro pause settings control timing only. No tonal improvement is claimed without user listening."
+    "question_and_exclamation_listening_status": "removed",
+    "note": "The user removed question/exclamation tonal quality from issue #15 scope. Punctuation preservation remains verified."
   },
   "samples": {
     "current-reported-paragraph": {
@@ -128,13 +164,13 @@
       "existing_wav_validator": "pass"
     },
     "revised-reported-paragraph": {
-      "wall_seconds": 47.53,
-      "audio_seconds": 52.075,
-      "wall_per_audio": 0.9127,
-      "wav_bytes": 2499644,
-      "peak_rss_kib": 788376,
-      "peak_rss_bytes": 807297024,
-      "output_sha256": "99949ad1526b9e1a8f324e96304b14d30d8a256bbb8e0c0451300cd5391569fe",
+      "wall_seconds": 65.92,
+      "audio_seconds": 52.675,
+      "wall_per_audio": 1.2514,
+      "wav_bytes": 2528444,
+      "peak_rss_kib": 793224,
+      "peak_rss_bytes": 812261376,
+      "output_sha256": "ee6e6bf27aa31e8ca0998ddfa4f935cb0c4db872d1ea934bfb660f80be7c7fcb",
       "format": {
         "programs": [],
         "streams": [
@@ -145,8 +181,8 @@
           }
         ],
         "format": {
-          "duration": "52.075000",
-          "size": "2499644"
+          "duration": "52.675000",
+          "size": "2528444"
         }
       },
       "sample_path": "audio/review-revised-reported-paragraph.wav",
@@ -178,13 +214,13 @@
       "existing_wav_validator": "pass"
     },
     "revised-intonation": {
-      "wall_seconds": 11.44,
-      "audio_seconds": 9.025,
-      "wall_per_audio": 1.2676,
-      "wav_bytes": 433244,
-      "peak_rss_kib": 540268,
-      "peak_rss_bytes": 553234432,
-      "output_sha256": "4963c8a4f33cdc609b5e53b5ad461340bc2c845742fdb77a2134cf6dd5800e6a",
+      "wall_seconds": 15.33,
+      "audio_seconds": 9.325,
+      "wall_per_audio": 1.644,
+      "wav_bytes": 447644,
+      "peak_rss_kib": 535460,
+      "peak_rss_bytes": 548311040,
+      "output_sha256": "9128fb43d26658e31e3816d1773d0fb32a4114a02876c2137f4402217aaf1f4f",
       "format": {
         "programs": [],
         "streams": [
@@ -195,11 +231,61 @@
           }
         ],
         "format": {
-          "duration": "9.025000",
-          "size": "433244"
+          "duration": "9.325000",
+          "size": "447644"
         }
       },
       "sample_path": "audio/review-revised-intonation.wav",
+      "existing_wav_validator": "pass"
+    },
+    "current-onset": {
+      "wall_seconds": 6.19,
+      "audio_seconds": 1.75,
+      "wall_per_audio": 3.5371,
+      "wav_bytes": 84044,
+      "peak_rss_kib": 500008,
+      "peak_rss_bytes": 512008192,
+      "output_sha256": "c1f6e9447050a3be9a911925e4c317c35011c4e950abadb472390b7942ff89e0",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "1.750000",
+          "size": "84044"
+        }
+      },
+      "sample_path": "audio/onset-current-then.wav",
+      "existing_wav_validator": "pass"
+    },
+    "fixed-onset": {
+      "wall_seconds": 5.84,
+      "audio_seconds": 1.85,
+      "wall_per_audio": 3.1568,
+      "wav_bytes": 88844,
+      "peak_rss_kib": 500384,
+      "peak_rss_bytes": 512393216,
+      "output_sha256": "71d24ec718c7aa38fe495363f6dbd8605f8eb847604d572298149a6a6ffcd093",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "1.850000",
+          "size": "88844"
+        }
+      },
+      "sample_path": "audio/onset-fixed-then.wav",
       "existing_wav_validator": "pass"
     }
   },

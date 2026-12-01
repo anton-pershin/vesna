@@ -1,6 +1,6 @@
 {
-  "public_origin": "https://few-suited-test-surveys.trycloudflare.com",
-  "tts_voice_id": "kokoro-en-gb-george-continuous-500-beb0d184",
+  "public_origin": "https://there-effort-primary-would.trycloudflare.com",
+  "tts_voice_id": "kokoro-en-gb-george-continuous-500-onset100-beb0d184",
   "results": [
     {
       "check": "article_live",
@@ -9,9 +9,9 @@
       "source_url": "https://moresystem02.substack.com/p/at-yc-startup-school-no-one-cares",
       "paragraphs": 31,
       "text_characters": 11434,
-      "manifest_voice_id": "kokoro-en-gb-george-continuous-500-beb0d184",
-      "audio_bytes": 6327597,
-      "audio_sha256": "9b2b7d03881e85023b968a3f49e4c327b4af16913a2da59e442c213e43cbd21e",
+      "manifest_voice_id": "kokoro-en-gb-george-continuous-500-onset100-beb0d184",
+      "audio_bytes": 6411309,
+      "audio_sha256": "2d1f7ec473b2ec9ce874cf34f236ea56491d1886b7c735dd5ef143e071c3e26f",
       "range_206": true,
       "range_416": true,
       "unauthenticated_artifact_status": 401,
@@ -27,9 +27,9 @@
       "filename": "live-sample.markdown",
       "paragraphs": 4,
       "source_sha256": "a453f71ca7d7213a2d59d8fcab6020ac7f04c6bfdad42be778330cfbecf49e34",
-      "manifest_voice_id": "kokoro-en-gb-george-continuous-500-beb0d184",
-      "audio_bytes": 268653,
-      "audio_sha256": "3739a7225b8f9e3154d1fb303ad51447a678831daff30269c96cf02011bea3b3",
+      "manifest_voice_id": "kokoro-en-gb-george-continuous-500-onset100-beb0d184",
+      "audio_bytes": 275181,
+      "audio_sha256": "cfcfc2b03e6313bbcaad6139da99dbb0063555251161fd01bee0d8273a4032e4",
       "range_206": true,
       "range_416": true,
       "unauthenticated_artifact_status": 401,
@@ -50,5 +50,5 @@
     "controlled_processes_stopped": true,
     "credentials_or_password_hashes_in_logs": false
   },
-  "verification_note": "Fresh continuous-sentence run. The launcher postcheck initially read the obsolete result path; independent validation of the fresh result, logs, hashes, manifests, and complete MP3 decoding passed."
+  "verification_note": "Fresh continuous-sentence run with 100 ms onset lead-in. Independent validation confirmed fresh manifests, hashes, 35 loopback requests, and complete MP3 decoding."
 }

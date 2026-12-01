@@ -1,7 +1,7 @@
 {
   "status": "pass",
   "engine": "vesna-kokoro; kokoro-onnx==0.6.1; onnxruntime==1.31.1; numpy==2.5.5; soundfile==0.13.1",
-  "voice_identity": "kokoro-en-gb-george-continuous-500-beb0d184",
+  "voice_identity": "kokoro-en-gb-george-continuous-500-onset100-beb0d184",
   "voice": "bm_george",
   "model": "full-precision Kokoro v1.0",
   "model_sha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
@@ -29,13 +29,13 @@
     "wav_bytes": 25000000
   },
   "final_locked_entry_point": {
-    "wall_seconds": 237.19,
-    "audio_seconds": 278.9,
-    "wall_per_audio": 0.8504,
-    "wav_bytes": 13387244,
-    "peak_rss_kib": 684980,
-    "peak_rss_bytes": 701419520,
-    "output_sha256": "418126058b82ed755e33bd0fc90c3dcceffc840e39964faa2e7c3859d0324bda",
+    "wall_seconds": 373.76,
+    "audio_seconds": 283.9,
+    "wall_per_audio": 1.3165,
+    "wav_bytes": 13627244,
+    "peak_rss_kib": 679600,
+    "peak_rss_bytes": 695910400,
+    "output_sha256": "e3f18975022170c268ddce97090b32e83d0886bea1b7c378527d0350ea326607",
     "format": {
       "programs": [],
       "streams": [
@@ -46,27 +46,27 @@
         }
       ],
       "format": {
-        "duration": "278.900000",
-        "size": "13387244"
+        "duration": "283.900000",
+        "size": "13627244"
       }
     },
     "memory_pass": true,
     "time_pass": true,
     "wav_size_pass": true
   },
-  "margin_to_1gb_bytes": 298580480,
+  "margin_to_1gb_bytes": 304089600,
   "unpunctuated_segment": {
     "input_path": "boundary-unpunctuated-text.txt",
     "input_characters": 495,
     "input_sha256": "2cc99c019693c02c21e76c172688e09d96f2254a609a7bf4bf3bd3ded31cbe03",
     "result": {
-      "wall_seconds": 34.09,
-      "audio_seconds": 30.95,
-      "wall_per_audio": 1.1015,
-      "wav_bytes": 1485644,
-      "peak_rss_kib": 901932,
-      "peak_rss_bytes": 923578368,
-      "output_sha256": "3f6740a2c37e0c0da981e688f86fa5e0fc9ff6d2185df52fd8acc2d865fda063",
+      "wall_seconds": 56.08,
+      "audio_seconds": 31.05,
+      "wall_per_audio": 1.8061,
+      "wav_bytes": 1490444,
+      "peak_rss_kib": 896992,
+      "peak_rss_bytes": 918519808,
+      "output_sha256": "daa9bb3f497382aa0305bea0ece496f2dd0fc4a767dd9254cd668ddf9f797a71",
       "format": {
         "programs": [],
         "streams": [
@@ -77,8 +77,8 @@
           }
         ],
         "format": {
-          "duration": "30.950000",
-          "size": "1485644"
+          "duration": "31.050000",
+          "size": "1490444"
         }
       },
       "memory_pass": true,
