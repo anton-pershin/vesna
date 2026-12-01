@@ -13,30 +13,46 @@ import soundfile as sf
 from kokoro_onnx import Kokoro
 
 MAX_INPUT_CHARS = 4000
-MAX_CHUNK_CHARS = 150
+MAX_SEGMENT_CHARS = 500
 SAMPLE_RATE = 24000
-BOUNDARY = re.compile(r"(?:[.!?][\"']?|[,;:—])\s+|\n+|\s+")
+SENTENCE_END = re.compile(r"[.!?]+[\"'”’]?\s+")
+CLAUSE_END = re.compile(r"[,;:—]\s*")
 
 
-def _chunks(text: str) -> list[str]:
-    """Split at late punctuation or whitespace, with a hard memory bound."""
+def _segments(text: str) -> list[str]:
+    """Keep sentences intact and use continuous synthesis within each segment."""
+    sentences = []
+    start = 0
+    for match in SENTENCE_END.finditer(text):
+        sentences.append(text[start:match.end()].strip())
+        start = match.end()
+    if text[start:].strip():
+        sentences.append(text[start:].strip())
+
     result = []
-    position = 0
-    while position < len(text):
-        if len(text) - position <= MAX_CHUNK_CHARS:
-            end = len(text)
-        else:
-            limit = position + MAX_CHUNK_CHARS
+    for sentence in sentences:
+        if len(sentence) <= MAX_SEGMENT_CHARS:
+            result.append(sentence)
+            continue
+
+        # Split only at clause punctuation when one sentence exceeds the bound.
+        # Do not pack separate sentences: larger context increased peak memory.
+        remaining = sentence
+        while len(remaining) > MAX_SEGMENT_CHARS:
             ends = [
                 match.end()
-                for match in BOUNDARY.finditer(text, position, limit)
-                if match.end() > position
+                for match in CLAUSE_END.finditer(remaining, 0, MAX_SEGMENT_CHARS)
+                if remaining[:match.end()].strip()
             ]
-            end = ends[-1] if ends else limit
-        chunk = text[position:end].strip()
-        if chunk:
-            result.append(chunk)
-        position = end
+            if not ends:
+                raise ValueError(
+                    "a sentence exceeds 500 characters without a clause boundary"
+                )
+            end = ends[-1]
+            result.append(remaining[:end].strip())
+            remaining = remaining[end:].strip()
+        if remaining:
+            result.append(remaining)
     return result
 
 
@@ -69,12 +85,13 @@ def synthesize(
     max_input_chars: int,
     engine_factory: Callable[[str, str], Any] | None = None,
 ) -> None:
-    """Load one model and stream bounded chunks into one PCM WAV file."""
+    """Load one model and stream bounded continuous segments into one PCM WAV."""
     text = input_path.read_text(encoding="utf-8")
     if not text.strip():
         raise ValueError("input text must not be empty")
     if len(text) > max_input_chars:
         raise ValueError(f"input text exceeds the {max_input_chars}-character limit")
+    segments = _segments(text)
 
     factory = engine_factory if engine_factory is not None else Kokoro
     engine = factory(str(model_path), str(voices_path))
@@ -87,15 +104,16 @@ def synthesize(
         subtype="PCM_16",
         format="WAV",
     ) as output:
-        for chunk in _chunks(text):
+        for segment in segments:
             samples, sample_rate = engine.create(
-                chunk,
+                segment,
                 voice=voice,
                 speed=speed,
                 lang="en-gb",
                 trim=True,
                 sentence_pause=sentence_pause,
                 clause_pause=clause_pause,
+                continuous=True,
             )
             samples = np.asarray(samples)
             if (

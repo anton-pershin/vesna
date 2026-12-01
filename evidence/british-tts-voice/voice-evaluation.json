@@ -675,5 +675,12 @@
     "user_comment": "https://github.com/anton-pershin/vesna/issues/15#issuecomment-7279938249",
     "result": "I prefer George. It is much better than Joe. It respects punctuation to a certain extent and has acceptable voice dynamics. We can use it.",
     "claim_limit": "Qualified user acceptance; not a claim of perfect punctuation handling."
+  },
+  "latest_review": {
+    "comment": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7298671390",
+    "current_voice_identity": "kokoro-en-gb-george-continuous-500-beb0d184",
+    "prosody_results": "prosody-review.json",
+    "status": "pending-user-listening",
+    "note": "The model selection remains George. Continuous sentence/clause synthesis replaces ordinary-space chunks; question/exclamation acceptance is pending."
   }
 }

@@ -27,6 +27,9 @@ def test_matched_listening_evidence_is_complete_and_within_memory_limit():
     assert evaluation["selection"]["user_comment"].startswith(
         "https://github.com/anton-pershin/vesna/issues/15#issuecomment-"
     )
+    assert evaluation["latest_review"]["current_voice_identity"] == (
+        "kokoro-en-gb-george-continuous-500-beb0d184"
+    )
     for candidate in evaluation["candidates"]:
         for text_name, item in candidate["texts"].items():
             assert len(item["runs"]) == 3
@@ -46,7 +49,8 @@ def test_final_boundary_and_command_samples_pass_all_limits():
     assert boundary["status"] == "pass"
     assert boundary["input"]["characters"] == 3999
     assert boundary["input"]["sha256"] == sha256(EVIDENCE / "boundary-text.txt")
-    assert boundary["settings"]["max_chunk_characters"] == 150
+    assert boundary["settings"]["max_segment_characters"] == 500
+    assert boundary["settings"]["continuous"] is True
     final = boundary["final_locked_entry_point"]
     assert final["wall_seconds"] <= boundary["limits"]["wall_seconds"]
     assert final["wav_bytes"] <= boundary["limits"]["wav_bytes"]
@@ -63,10 +67,27 @@ def test_final_boundary_and_command_samples_pass_all_limits():
         False,
         True,
     ]
+    unpunctuated = boundary["unpunctuated_segment"]
+    assert unpunctuated["input_sha256"] == sha256(EVIDENCE / unpunctuated["input_path"])
+    assert unpunctuated["result"]["memory_pass"] is True
+    assert unpunctuated["result"]["time_pass"] is True
+    assert unpunctuated["result"]["wav_size_pass"] is True
+    assert unpunctuated["result"]["peak_rss_bytes"] == unpunctuated["result"]["peak_rss_kib"] * 1024
+    assert unpunctuated["result"]["peak_rss_bytes"] <= 1_000_000_000
+    assert unpunctuated["result"]["wall_seconds"] <= 600
+    assert unpunctuated["result"]["wav_bytes"] <= 25_000_000
+    rejected = boundary["overlong_unpunctuated_rejection"]
+    assert rejected["input_sha256"] == sha256(EVIDENCE / rejected["input_path"])
+    assert rejected["status"] == "pass"
+    assert rejected["exit_status"] != 0
+    assert rejected["output_created"] is False
+    assert rejected["rejected_before_model_loading"] is True
 
     command = load("command-adapter-evaluation.json")
     assert command["status"] == "pass"
     assert command["voice_identity"] == boundary["voice_identity"]
+    assert command["max_segment_characters"] == 500
+    assert command["continuous"] is True
     for item in command["samples"].values():
         assert item["existing_wav_validator"] == "pass"
         assert item["format"]["streams"][0]["sample_rate"] == "24000"
@@ -85,9 +106,46 @@ def test_final_boundary_and_command_samples_pass_all_limits():
         assert sha256(EVIDENCE / item["sample_path"]) == item["output_sha256"]
 
 
+def test_prosody_review_separates_technical_fix_from_listening_decision():
+    review = load("prosody-review.json")
+    assert review["technical_checks"] == "pass"
+    assert review["status"] in {"pending-user-listening", "pass"}
+    listening_states = [
+        review["mid_sentence_regression"]["listening_status"],
+        review["intonation_regression"]["question_and_exclamation_listening_status"],
+    ]
+    if review["status"] == "pending-user-listening":
+        assert any(state == "pending" for state in listening_states)
+    else:
+        assert listening_states == ["pass", "pass"]
+    assert review["settings"]["continuous"] is True
+    assert review["settings"]["ordinary_space_splits"] is False
+    assert review["settings"]["artificial_pitch_shift"] is False
+    mid = review["mid_sentence_regression"]
+    assert mid["previous_split_between_something_and_in"] is True
+    assert mid["revised_phrase_intact"] is True
+    assert mid["segmentation_status"] == "pass"
+    assert all(item["characters"] <= 500 for item in mid["revised_segments"])
+    intonation = review["intonation_regression"]
+    assert intonation["terminal_marks"] == [".", "?", "!"]
+    assert intonation["punctuation_preservation_status"] == "pass"
+    article = review["article_segmentation"]
+    assert article["paragraphs"] == 31
+    assert article["segments"] > article["paragraphs"]
+    assert article["maximum_segment_characters"] <= 500
+    assert article["all_segments_within_500_character_bound"] is True
+    assert article["reported_phrase_intact"] is True
+    assert len(review["rejected_memory_candidates"]) == 4
+    for item in review["samples"].values():
+        assert item["peak_rss_bytes"] == item["peak_rss_kib"] * 1024
+        assert item["peak_rss_bytes"] <= 1_000_000_000
+        assert item["existing_wav_validator"] == "pass"
+        assert sha256(EVIDENCE / item["sample_path"]) == item["output_sha256"]
+
+
 def test_real_article_and_markdown_used_verified_george_manifests():
     live = load("live-preparation-results.json")
-    assert live["tts_voice_id"] == "kokoro-en-gb-george-beb0d184"
+    assert live["tts_voice_id"] == "kokoro-en-gb-george-continuous-500-beb0d184"
     assert [item["check"] for item in live["results"]] == ["article_live", "markdown_live"]
     for item in live["results"]:
         assert item["status"] == "pass"
@@ -99,6 +157,13 @@ def test_real_article_and_markdown_used_verified_george_manifests():
         assert item["unauthenticated_artifact_status"] == 401
         assert item["credentials_recorded"] is False
     markdown = live["results"][1]
+    article = live["results"][0]
+    assert article["source_url"] == "https://moresystem02.substack.com/p/at-yc-startup-school-no-one-cares"
+    assert article["title"] == "At YC Startup School, No One Cares About Anything"
+    assert article["paragraphs"] == 31
+    assert article["expected_text_present"] is True
+    assert article["durable_audio_path"] == "audio/review-revised-article.mp3"
+    assert sha256(EVIDENCE / article["durable_audio_path"]) == article["audio_sha256"]
     assert markdown["paragraphs"] == 4
     assert markdown["source_sha256"] == sha256(EVIDENCE / "live-sample.markdown")
     assert markdown["timing_version_matches_text"] is True
@@ -106,9 +171,14 @@ def test_real_article_and_markdown_used_verified_george_manifests():
     checks = live["deployment_checks"]
     assert checks["tts_listener_loopback_only"] is True
     assert checks["public_tts_exposure"] is False
-    assert checks["real_loopback_synthesis_successful_requests"] == 5
+    assert checks["real_loopback_synthesis_successful_requests"] == sum(
+        item["paragraphs"] for item in live["results"]
+    )
     assert checks["controlled_processes_stopped"] is True
     assert checks["credentials_or_password_hashes_in_logs"] is False
+    initial = load("live-preparation-initial.json")
+    assert initial["tts_voice_id"] == "kokoro-en-gb-george-beb0d184"
+    assert initial["results"][0]["source_url"] == "https://example.com/"
 
 
 def test_model_installation_verified_all_selected_assets():

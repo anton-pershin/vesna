@@ -20,7 +20,7 @@ The historical baseline is Piper `en_US-joe-medium` with `piper-tts==1.8.0`. Ear
 
 The user selected **full-precision Kokoro v1.0 `bm_george`** on 2026-11-30. The [selection comment](https://github.com/anton-pershin/vesna/issues/15#issuecomment-7279938249) says George is much better than Joe, respects punctuation to a certain extent, and has acceptable voice dynamics. This is a qualified acceptance, not a claim of perfect punctuation handling.
 
-Spec 15 defines the implementation. It retains the existing loopback adapter and uses a bounded Vesna Kokoro command with 150-character streaming chunks, a 4,000-character input limit, 600-second TTS deadlines, a 900-second worker lease, and a 25,000,000-byte WAV limit.
+Spec 15 defines the implementation. The initial revision used 150-character streaming chunks. A [PR review](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7298671390) then identified a reproducible ordinary-space split between `something` and `in`, plus unacceptable question/exclamation prosody. The current revision uses `continuous=True` on individual sentence/clause segments of at most 500 characters, with no ordinary-space splits. It keeps the 4,000-character input limit, 600-second TTS deadlines, 900-second worker lease, and 25,000,000-byte WAV limit. Its voice identity is `kokoro-en-gb-george-continuous-500-beb0d184`, so old cached segments are not reused.
 
 ### Contexts
 
@@ -33,6 +33,9 @@ Spec 15 defines the implementation. It retains the existing loopback adapter and
 | C5 | Full-precision George; 250-character streaming chunks | Same boundary text; default Kokoro session | Same as C1 | C3 |
 | C6 | Full-precision George; 150-character streaming chunks | Same boundary text; default Kokoro session | Same as C1 | C5 |
 | C7 | Final locked `vesna-kokoro`; 150-character streaming chunks | Boundary text, final command samples, and real article/Markdown loopback preparation | Python 3.12.13; locked NumPy 2.5.5; same hardware as C1; Quick Tunnel HTTPS to API only | C6 |
+| C8 | Prosody review: current/native/sentence/continuous/sentence-continuous variants | Exact reported excerpt, intonation set, normal boundary, and unpunctuated long sentence | Same as C7 | C7 |
+| C9 | Misaki British G2P with Kokoro | Short intonation and reported excerpt; spaCy non-transformer model | Same hardware; Misaki 0.9.4 plus its PyTorch/CUDA dependency set | C8 |
+| C10 | Final no-packing continuous sentence/clause command | Exact reported paragraph, intonation, matched samples, normal boundary, and 495-character unpunctuated segment | Same as C7 | C8 |
 
 ### Current understanding
 
@@ -46,11 +49,16 @@ Spec 15 defines the implementation. It retains the existing loopback adapter and
 - FFmpeg assembly already converts inputs to mono 24 kHz MP3, so both Piper's 22,050 Hz and Kokoro's 24,000 Hz outputs fit the current assembly path.
 - Unchunked, 400-character, and 250-character long-input configurations failed the decimal 1 GB limit. The custom ONNX session also failed and was slower than the default 400-character run.
 - The final locked Vesna entry point reproduced the boundary pass: 156.52 seconds, 12,805,640 WAV bytes, and 872,852 KiB (893,800,448 bytes) peak RSS, leaving 106,199,552 bytes below decimal 1 GB.
-- Real article and four-paragraph Markdown preparation passed through the generic command adapter and loopback TTS. Both manifests contained George, both MP3 artifacts decoded completely with FFmpeg, and the Quick Tunnel exposed only the API. See `../../evidence/british-tts-voice/live-preparation-results.json`.
+- The original 150-character implementation split the exact reported paragraph after `something`, with the next call starting at `in the world`. This confirms the reported seam location.
+- Whole-text continuous synthesis and a 3,994-character unpunctuated continuous sentence exceeded 1 GB. Misaki also exceeded 1 GB on short inputs and added large PyTorch/CUDA dependencies. Both paths were rejected.
+- Packing sentences into 500-character continuous segments reached 1,114,440 KiB on the reported paragraph and was rejected. One continuous call per sentence avoided that growth in the measured samples.
+- The final no-packing command passes the normal boundary in 237.19 seconds at 684,980 KiB (701,419,520 bytes), and a 495-character unpunctuated sentence in 34.09 seconds at 901,932 KiB (923,578,368 bytes). An over-500-character sentence without a boundary fails before model loading.
+- A fresh full-article run prepared all 31 reported Substack paragraphs and four Markdown paragraphs through loopback, with 35 successful TTS requests and the revised voice identity in both manifests. Both fresh MP3 files decoded completely. The revised public article MP3 is retained; the initial example.com record is preserved separately.
 
 #### Tentative or unresolved
 
 - The listening selection covers the unchunked candidate samples. Final command-adapter samples are retained separately so the chunking path is transparent. No new subjective superiority claim is made for those regenerated samples.
+- The latest question/exclamation listening decision is pending. Continuous context and unchanged punctuation are verified, but Kokoro exposes no direct intonation control and no pitch improvement is claimed.
 - The 1 GB result applies to the recorded boundary text and sequential execution, not to arbitrary text or concurrent requests.
 - No new target-phone or Chromium device result is claimed for this engine-only change. Existing deterministic playback and assembly regressions passed.
 
@@ -71,13 +79,23 @@ Spec 15 defines the implementation. It retains the existing loopback adapter and
 | E11 | Reproduce the boundary through the final locked entry point | C7 | `../../evidence/british-tts-voice/boundary-evaluation.json`: 156.52 seconds; 266.783250 audio seconds; 12,805,640 WAV bytes; 893,800,448 bytes peak RSS; output SHA-256 `f5b2eb89ecf995c61bb8b9141a13c8c2497a0b1d05ce8444adc8c65a08241d6e` | Pass all resource bounds. Keep the default session and 150-character streaming design. |
 | E12 | Verify real selected-engine preparation | C7 | `../../evidence/british-tts-voice/live-preparation-results.json`: article and four-paragraph Markdown pass; five loopback TTS requests; verified George manifests; complete FFmpeg MP3 decode; no public TTS route | The selected engine works through the existing adapter and worker without schema or API redesign. |
 | E13 | Close the matched-sample adapter gap from pre-commit review | C7 | `../../evidence/british-tts-voice/command-adapter-evaluation.json`: both matched texts pass through direct `vesna-kokoro` and real `CommandSpeechEngine`; generic core/punctuation outputs and hashes retained separately | Both required paths are now measured directly. Do not substitute different live texts for the matched-sample requirement. |
+| E14 | Locate the reported mid-sentence pause | C8 | The exact 778-character paragraph was split into six chunks; chunk 2 ended at `something`, chunk 3 began at `in the world` | Ordinary-space synthesis calls directly explain the defect. |
+| E15 | Compare current, native, sentence, continuous, and sentence-continuous short variants | C8 | All ten short runs completed below 1 GB; sentence variants used less memory than whole-text native/continuous | Retain sentence and continuous candidates for long-boundary tests; do not infer tone from silence detection. |
+| E16 | Test upstream-recommended Misaki British G2P | C9 | Intonation 1,284,316 KiB; reported excerpt 1,602,448 KiB; large PyTorch/CUDA dependencies | Reject: violates the 1 GB requirement. |
+| E17 | Test whole-text continuous synthesis on the normal boundary | C8 | 322.32 seconds; 1,377,600 KiB | Reject: 1,410,662,400 bytes exceeds 1 GB. |
+| E18 | Test continuous synthesis on a 3,994-character sentence without punctuation | C8 | 362.66 seconds; 1,403,972 KiB | Reject: 1,437,667,328 bytes exceeds 1 GB. A separate segment bound is required. |
+| E19 | Measure a bounded unpunctuated continuous segment | C8 | 495 characters; 48.57 seconds; 902,280 KiB | A 500-character segment bound passed this experiment at 923,934,720 bytes; retain for final production verification. |
+| E20 | Test packed 500-character continuous segments | C10 | Reported paragraph reached 1,114,440 KiB; matched samples also used more memory than sentence-level calls | Reject packing. Use one continuous call per sentence, with clause splitting only when required. |
+| E21 | Verify final no-packing production command | C10 | Reported paragraph 788,376 KiB; normal boundary 237.19 seconds and 684,980 KiB; 495-character segment 34.09 seconds and 901,932 KiB; overlong unpunctuated input rejected before synthesis | Resource and segmentation checks pass. Keep the new voice identity and publish previous/revised listening samples. |
+| E22 | Run the full reported article through the real service | C10 | `../../evidence/british-tts-voice/live-preparation-results.json`: 31 Substack paragraphs plus four Markdown paragraphs, 35 successful loopback requests, fresh continuous-voice manifests, complete MP3 decodes, revised public article MP3 | T6 passes on fresh evidence. The launcher postcheck initially read the obsolete result path; independent validation confirmed the actual fresh outputs. Preserve the initial example.com record separately. |
 
 ### Next candidates
 
 - [x] Reproduce C6 through the final locked `vesna-kokoro` entry point and generic command adapter.
 - [x] Complete real article and punctuation/Vesna-vocabulary Markdown preparation with verified George manifests.
 - [x] Run all deterministic and syntax checks and record the evidence.
-- [ ] Integrate the approved implementation. If a later boundary context fails, investigate it without assuming that quantization preserves quality.
+- [x] Replace ordinary-space chunks with bounded continuous sentence/clause synthesis and repeat resource boundaries.
+- [ ] Obtain the user's listening decision on the revised mid-sentence continuity and question/exclamation prosody. Keep the PR draft until then.
 
 ### Linked specs
 

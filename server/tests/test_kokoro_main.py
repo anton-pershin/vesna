@@ -8,7 +8,7 @@ import wave
 import numpy as np
 import pytest
 
-from vesna.kokoro_main import MAX_CHUNK_CHARS, MAX_INPUT_CHARS, main
+from vesna.kokoro_main import MAX_INPUT_CHARS, MAX_SEGMENT_CHARS, main
 
 
 class FakeKokoro:
@@ -47,23 +47,23 @@ def test_selected_george_settings_and_pcm_wav(tmp_path):
     argv = arguments(input_path, output_path, tmp_path)
     main(argv, engine_factory=factory)
 
-    assert len(engine.calls) == 1
-    text, settings = engine.calls[0]
-    assert text == "Vesna, ready? Yes—clearly!"
-    assert settings == {
-        "voice": "bm_george",
-        "speed": 1.0,
-        "lang": "en-gb",
-        "trim": True,
-        "sentence_pause": 0.25,
-        "clause_pause": 0.1,
-    }
-    assert text not in argv
+    assert [text for text, _ in engine.calls] == ["Vesna, ready?", "Yes—clearly!"]
+    for text, settings in engine.calls:
+        assert text not in argv
+        assert settings == {
+            "voice": "bm_george",
+            "speed": 1.0,
+            "lang": "en-gb",
+            "trim": True,
+            "sentence_pause": 0.25,
+            "clause_pause": 0.1,
+            "continuous": True,
+        }
     with wave.open(str(output_path), "rb") as wav:
         assert wav.getnchannels() == 1
         assert wav.getframerate() == 24000
         assert wav.getsampwidth() == 2
-        assert wav.getnframes() == 4
+        assert wav.getnframes() == 8
 
 
 @pytest.mark.parametrize(
@@ -83,7 +83,7 @@ def test_matched_listening_texts_keep_bounded_ordered_chunks(tmp_path, relative)
 
     main(arguments(input_path, output_path, tmp_path), engine_factory=lambda *_: engine)
 
-    assert all(len(chunk) <= MAX_CHUNK_CHARS for chunk, _ in engine.calls)
+    assert all(len(chunk) <= MAX_SEGMENT_CHARS for chunk, _ in engine.calls)
     normalized_source = " ".join(source.split())
     normalized_spoken = " ".join(" ".join(chunk for chunk, _ in engine.calls).split())
     assert normalized_spoken == normalized_source
@@ -99,7 +99,7 @@ def test_long_input_uses_bounded_chunks_without_losing_words(tmp_path):
     main(arguments(input_path, output_path, tmp_path), engine_factory=lambda *_: engine)
 
     assert len(engine.calls) > 1
-    assert all(len(chunk) <= MAX_CHUNK_CHARS for chunk, _ in engine.calls)
+    assert all(len(chunk) <= MAX_SEGMENT_CHARS for chunk, _ in engine.calls)
     normalized_source = " ".join(text.split())
     normalized_spoken = " ".join(" ".join(chunk for chunk, _ in engine.calls).split())
     assert normalized_spoken == normalized_source
@@ -107,17 +107,75 @@ def test_long_input_uses_bounded_chunks_without_losing_words(tmp_path):
         assert wav.getnframes() == 8 * len(engine.calls)
 
 
-def test_long_unbroken_input_still_respects_chunk_limit(tmp_path):
+def test_unbroken_segment_at_limit_is_accepted(tmp_path):
     input_path = tmp_path / "input.txt"
     output_path = tmp_path / "output.wav"
-    input_path.write_text("x" * MAX_INPUT_CHARS, encoding="utf-8")
+    input_path.write_text("x" * MAX_SEGMENT_CHARS, encoding="utf-8")
     engine = FakeKokoro("model", "voices", sample=np.ones(2, dtype=np.float32))
 
     main(arguments(input_path, output_path, tmp_path), engine_factory=lambda *_: engine)
 
-    assert len(engine.calls) == (MAX_INPUT_CHARS + MAX_CHUNK_CHARS - 1) // MAX_CHUNK_CHARS
-    assert all(len(chunk) == MAX_CHUNK_CHARS for chunk, _ in engine.calls[:-1])
-    assert len(engine.calls[-1][0]) == MAX_INPUT_CHARS % MAX_CHUNK_CHARS
+    assert len(engine.calls) == 1
+    assert len(engine.calls[0][0]) == MAX_SEGMENT_CHARS
+
+
+def test_unbroken_segment_over_limit_fails_before_model_load(tmp_path):
+    input_path = tmp_path / "input.txt"
+    output_path = tmp_path / "output.wav"
+    input_path.write_text("x" * (MAX_SEGMENT_CHARS + 1), encoding="utf-8")
+    called = False
+
+    def factory(*_):
+        nonlocal called
+        called = True
+        raise AssertionError("model must not load")
+
+    with pytest.raises(SystemExit) as failure:
+        main(arguments(input_path, output_path, tmp_path), engine_factory=factory)
+    assert failure.value.code == 1
+    assert called is False
+    assert not output_path.exists()
+
+
+def test_reported_mid_sentence_pause_boundary_is_not_split(tmp_path):
+    input_path = tmp_path / "input.txt"
+    output_path = tmp_path / "output.wav"
+    text = (
+        "I wish I had an uncommon opinion. Most of the folks I talked to were similarly "
+        "disillusioned or irritated by the event. Many of them expressed similar frustrations, "
+        "that everyone was just a poser and that they all wanted the clout of being a founder "
+        "but didn’t want to actually do something in the world. The most cynical among them "
+        "said that the best part about the event was the free AI credits they got for attending."
+    )
+    input_path.write_text(text, encoding="utf-8")
+    engine = FakeKokoro("model", "voices", sample=np.ones(2, dtype=np.float32))
+
+    main(arguments(input_path, output_path, tmp_path), engine_factory=lambda *_: engine)
+
+    assert any("didn’t want to actually do something in the world" in chunk for chunk, _ in engine.calls)
+    assert all(not chunk.endswith("something") for chunk, _ in engine.calls)
+    assert all(settings["continuous"] is True for _, settings in engine.calls)
+
+
+def test_oversized_sentence_uses_clause_punctuation_not_spaces(tmp_path):
+    input_path = tmp_path / "input.txt"
+    output_path = tmp_path / "output.wav"
+    text = ", ".join(
+        f"clause {index} contains enough ordinary words to show the intended boundary"
+        for index in range(12)
+    )
+    assert len(text) > MAX_SEGMENT_CHARS
+    input_path.write_text(text, encoding="utf-8")
+    engine = FakeKokoro("model", "voices", sample=np.ones(2, dtype=np.float32))
+
+    main(arguments(input_path, output_path, tmp_path), engine_factory=lambda *_: engine)
+
+    assert len(engine.calls) > 1
+    assert all(len(chunk) <= MAX_SEGMENT_CHARS for chunk, _ in engine.calls)
+    assert all(chunk.endswith(",") for chunk, _ in engine.calls[:-1])
+    normalized_source = " ".join(text.split())
+    normalized_spoken = " ".join(" ".join(chunk for chunk, _ in engine.calls).split())
+    assert normalized_spoken == normalized_source
 
 
 @pytest.mark.parametrize("text", ["", " \n\t", "x" * (MAX_INPUT_CHARS + 1)])

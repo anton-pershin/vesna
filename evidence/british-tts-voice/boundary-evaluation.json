@@ -1,7 +1,7 @@
 {
   "status": "pass",
   "engine": "vesna-kokoro; kokoro-onnx==0.6.1; onnxruntime==1.31.1; numpy==2.5.5; soundfile==0.13.1",
-  "voice_identity": "kokoro-en-gb-george-beb0d184",
+  "voice_identity": "kokoro-en-gb-george-continuous-500-beb0d184",
   "voice": "bm_george",
   "model": "full-precision Kokoro v1.0",
   "model_sha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
@@ -13,7 +13,9 @@
     "sentence_pause": 0.25,
     "clause_pause": 0.1,
     "max_input_chars": 4000,
-    "max_chunk_characters": 150,
+    "max_segment_characters": 500,
+    "continuous": true,
+    "segmentation": "one sentence per call; clause punctuation only for oversized sentences; no ordinary-space splits",
     "session": "default Kokoro CPU session"
   },
   "input": {
@@ -27,13 +29,13 @@
     "wav_bytes": 25000000
   },
   "final_locked_entry_point": {
-    "wall_seconds": 156.52,
-    "audio_seconds": 266.78325,
-    "wall_per_audio": 0.5867,
-    "wav_bytes": 12805640,
-    "peak_rss_kib": 872852,
-    "peak_rss_bytes": 893800448,
-    "output_sha256": "f5b2eb89ecf995c61bb8b9141a13c8c2497a0b1d05ce8444adc8c65a08241d6e",
+    "wall_seconds": 237.19,
+    "audio_seconds": 278.9,
+    "wall_per_audio": 0.8504,
+    "wav_bytes": 13387244,
+    "peak_rss_kib": 684980,
+    "peak_rss_bytes": 701419520,
+    "output_sha256": "418126058b82ed755e33bd0fc90c3dcceffc840e39964faa2e7c3859d0324bda",
     "format": {
       "programs": [],
       "streams": [
@@ -44,15 +46,56 @@
         }
       ],
       "format": {
-        "duration": "266.783250",
-        "size": "12805640"
+        "duration": "278.900000",
+        "size": "13387244"
       }
     },
     "memory_pass": true,
     "time_pass": true,
     "wav_size_pass": true
   },
-  "margin_to_1gb_bytes": 106199552,
+  "margin_to_1gb_bytes": 298580480,
+  "unpunctuated_segment": {
+    "input_path": "boundary-unpunctuated-text.txt",
+    "input_characters": 495,
+    "input_sha256": "2cc99c019693c02c21e76c172688e09d96f2254a609a7bf4bf3bd3ded31cbe03",
+    "result": {
+      "wall_seconds": 34.09,
+      "audio_seconds": 30.95,
+      "wall_per_audio": 1.1015,
+      "wav_bytes": 1485644,
+      "peak_rss_kib": 901932,
+      "peak_rss_bytes": 923578368,
+      "output_sha256": "3f6740a2c37e0c0da981e688f86fa5e0fc9ff6d2185df52fd8acc2d865fda063",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "30.950000",
+          "size": "1485644"
+        }
+      },
+      "memory_pass": true,
+      "time_pass": true,
+      "wav_size_pass": true
+    }
+  },
+  "overlong_unpunctuated_rejection": {
+    "input_path": "boundary-unpunctuated-overlimit-text.txt",
+    "input_characters": 3994,
+    "input_sha256": "82185e7434431c162d39326f07198c48b36caed038cbc9062b556be394fe00bc",
+    "status": "pass",
+    "exit_status": 1,
+    "output_created": false,
+    "rejected_before_model_loading": true
+  },
+  "prosody_review_results": "prosody-review.json",
   "sequential_no_concurrent_tts": true,
   "attempts": [
     {

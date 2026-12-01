@@ -1,23 +1,24 @@
 {
-  "public_origin": "https://forget-alone-establish-industry.trycloudflare.com",
-  "tts_voice_id": "kokoro-en-gb-george-beb0d184",
+  "public_origin": "https://few-suited-test-surveys.trycloudflare.com",
+  "tts_voice_id": "kokoro-en-gb-george-continuous-500-beb0d184",
   "results": [
     {
       "check": "article_live",
       "status": "pass",
-      "title": "Example Domain",
-      "source_url": "https://example.com/",
-      "paragraphs": 1,
-      "text_characters": 156,
-      "manifest_voice_id": "kokoro-en-gb-george-beb0d184",
-      "audio_bytes": 90093,
-      "audio_sha256": "d1ebd16decef460922d7b56feba417607314382e2cfe7688e2602322b97149dc",
+      "title": "At YC Startup School, No One Cares About Anything",
+      "source_url": "https://moresystem02.substack.com/p/at-yc-startup-school-no-one-cares",
+      "paragraphs": 31,
+      "text_characters": 11434,
+      "manifest_voice_id": "kokoro-en-gb-george-continuous-500-beb0d184",
+      "audio_bytes": 6327597,
+      "audio_sha256": "9b2b7d03881e85023b968a3f49e4c327b4af16913a2da59e442c213e43cbd21e",
       "range_206": true,
       "range_416": true,
       "unauthenticated_artifact_status": 401,
       "expected_text_present": true,
       "credentials_recorded": false,
-      "complete_ffmpeg_decode": "pass"
+      "complete_ffmpeg_decode": "pass",
+      "durable_audio_path": "audio/review-revised-article.mp3"
     },
     {
       "check": "markdown_live",
@@ -26,9 +27,9 @@
       "filename": "live-sample.markdown",
       "paragraphs": 4,
       "source_sha256": "a453f71ca7d7213a2d59d8fcab6020ac7f04c6bfdad42be778330cfbecf49e34",
-      "manifest_voice_id": "kokoro-en-gb-george-beb0d184",
-      "audio_bytes": 249453,
-      "audio_sha256": "e8933f182732dd6a5d88342e77e887b37a4230c0509b0f54236f16c717bbc3a7",
+      "manifest_voice_id": "kokoro-en-gb-george-continuous-500-beb0d184",
+      "audio_bytes": 268653,
+      "audio_sha256": "3739a7225b8f9e3154d1fb303ad51447a678831daff30269c96cf02011bea3b3",
       "range_206": true,
       "range_416": true,
       "unauthenticated_artifact_status": 401,
@@ -44,9 +45,10 @@
     "api_listener_loopback_only": true,
     "tts_listener_loopback_only": true,
     "public_tts_exposure": false,
-    "real_loopback_synthesis_successful_requests": 5,
+    "real_loopback_synthesis_successful_requests": 35,
     "one_worker": true,
     "controlled_processes_stopped": true,
     "credentials_or_password_hashes_in_logs": false
-  }
+  },
+  "verification_note": "Fresh continuous-sentence run. The launcher postcheck initially read the obsolete result path; independent validation of the fresh result, logs, hashes, manifests, and complete MP3 decoding passed."
 }

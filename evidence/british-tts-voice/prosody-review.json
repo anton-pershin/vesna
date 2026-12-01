@@ -1,0 +1,308 @@
+{
+  "status": "pending-user-listening",
+  "technical_checks": "pass",
+  "user_feedback": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7298671390",
+  "article_url": "https://moresystem02.substack.com/p/at-yc-startup-school-no-one-cares",
+  "article_segmentation": {
+    "extracted_text_sha256": "a0bb5da900d4d8e1e49a1cafaa07d5d16656886b714ecdad7d9e523930fa5ce5",
+    "paragraphs": 31,
+    "segments": 104,
+    "maximum_segment_characters": 261,
+    "all_segments_within_500_character_bound": true,
+    "reported_phrase_intact": true
+  },
+  "current_voice_identity": "kokoro-en-gb-george-continuous-500-beb0d184",
+  "settings": {
+    "continuous": true,
+    "max_segment_characters": 500,
+    "ordinary_space_splits": false,
+    "artificial_pitch_shift": false
+  },
+  "mid_sentence_regression": {
+    "input_path": "review-reported-paragraph.txt",
+    "input_sha256": "64607062543f2cfbb5f3d988a14d85a9d6a466f09afca56fb80d02aaa43e9397",
+    "previous_chunks": [
+      {
+        "characters": 142,
+        "text": "I wish I had an uncommon opinion. Most of the folks I talked to were similarly disillusioned or irritated by the event. Many of them expressed",
+        "audio_seconds": 9.6
+      },
+      {
+        "characters": 147,
+        "text": "similar frustrations, that everyone was just a poser and that they all wanted the clout of being a founder but didn’t want to actually do something",
+        "audio_seconds": 8.832
+      },
+      {
+        "characters": 143,
+        "text": "in the world. The most cynical among them said that the best part about the event was the free AI credits they got for attending. The brilliant",
+        "audio_seconds": 8.725333333333333
+      },
+      {
+        "characters": 145,
+        "text": "computer science, engineering and math students in attendance have all been sold the incredible transformative power of technology and believe in",
+        "audio_seconds": 9.898666666666667
+      },
+      {
+        "characters": 148,
+        "text": "that power to make the world a better place. Then, they attend startup school and hear a lot about how the technology is transformative, and nothing",
+        "audio_seconds": 9.621333333333334
+      },
+      {
+        "characters": 48,
+        "text": "about how we’re making the world a better place.",
+        "audio_seconds": 3.156625
+      }
+    ],
+    "revised_segments": [
+      {
+        "characters": 33,
+        "text": "I wish I had an uncommon opinion."
+      },
+      {
+        "characters": 85,
+        "text": "Most of the folks I talked to were similarly disillusioned or irritated by the event."
+      },
+      {
+        "characters": 184,
+        "text": "Many of them expressed similar frustrations, that everyone was just a poser and that they all wanted the clout of being a founder but didn’t want to actually do something in the world."
+      },
+      {
+        "characters": 115,
+        "text": "The most cynical among them said that the best part about the event was the free AI credits they got for attending."
+      },
+      {
+        "characters": 204,
+        "text": "The brilliant computer science, engineering and math students in attendance have all been sold the incredible transformative power of technology and believe in that power to make the world a better place."
+      },
+      {
+        "characters": 152,
+        "text": "Then, they attend startup school and hear a lot about how the technology is transformative, and nothing about how we’re making the world a better place."
+      }
+    ],
+    "previous_split_between_something_and_in": true,
+    "revised_phrase_intact": true,
+    "segmentation_status": "pass",
+    "listening_status": "pending"
+  },
+  "intonation_regression": {
+    "input_path": "review-intonation.txt",
+    "input_sha256": "e670805583d1af8db5d6ec40462e0fc91d0034d9fbcc72f00008fd65c0dab28e",
+    "terminal_marks": [
+      ".",
+      "?",
+      "!"
+    ],
+    "complete_sentences": [
+      "The company had a clear plan.",
+      "Why did the hacked company have to tell them?",
+      "They broke their backs lifting Moloch to Heaven!"
+    ],
+    "punctuation_preservation_status": "pass",
+    "question_and_exclamation_listening_status": "pending",
+    "note": "Kokoro pause settings control timing only. No tonal improvement is claimed without user listening."
+  },
+  "samples": {
+    "current-reported-paragraph": {
+      "wall_seconds": 46.73,
+      "audio_seconds": 49.833958,
+      "wall_per_audio": 0.9377,
+      "wav_bytes": 2392074,
+      "peak_rss_kib": 679808,
+      "peak_rss_bytes": 696123392,
+      "output_sha256": "6cc7ff1277c01a6c21c68d7b3212489e3fe349428341a762a1069cae6d28d394",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "49.833958",
+          "size": "2392074"
+        }
+      },
+      "sample_path": "audio/review-current-reported-paragraph.wav",
+      "existing_wav_validator": "pass"
+    },
+    "revised-reported-paragraph": {
+      "wall_seconds": 47.53,
+      "audio_seconds": 52.075,
+      "wall_per_audio": 0.9127,
+      "wav_bytes": 2499644,
+      "peak_rss_kib": 788376,
+      "peak_rss_bytes": 807297024,
+      "output_sha256": "99949ad1526b9e1a8f324e96304b14d30d8a256bbb8e0c0451300cd5391569fe",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "52.075000",
+          "size": "2499644"
+        }
+      },
+      "sample_path": "audio/review-revised-reported-paragraph.wav",
+      "existing_wav_validator": "pass"
+    },
+    "current-intonation": {
+      "wall_seconds": 7.31,
+      "audio_seconds": 7.412,
+      "wall_per_audio": 0.9862,
+      "wav_bytes": 355820,
+      "peak_rss_kib": 602256,
+      "peak_rss_bytes": 616710144,
+      "output_sha256": "0b995045d9d598d0dd14fd5691d9f005dd66e30fe7d36690452edc02999d9fef",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "7.412000",
+          "size": "355820"
+        }
+      },
+      "sample_path": "audio/review-current-intonation.wav",
+      "existing_wav_validator": "pass"
+    },
+    "revised-intonation": {
+      "wall_seconds": 11.44,
+      "audio_seconds": 9.025,
+      "wall_per_audio": 1.2676,
+      "wav_bytes": 433244,
+      "peak_rss_kib": 540268,
+      "peak_rss_bytes": 553234432,
+      "output_sha256": "4963c8a4f33cdc609b5e53b5ad461340bc2c845742fdb77a2134cf6dd5800e6a",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "9.025000",
+          "size": "433244"
+        }
+      },
+      "sample_path": "audio/review-revised-intonation.wav",
+      "existing_wav_validator": "pass"
+    }
+  },
+  "rejected_memory_candidates": [
+    {
+      "wall_seconds": 322.32,
+      "audio_seconds": 228.13,
+      "wall_per_audio": 1.4129,
+      "wav_bytes": 10950284,
+      "peak_rss_kib": 1377600,
+      "peak_rss_bytes": 1410662400,
+      "output_sha256": "cda87c45a3127e8a43973e68a09e3c14f5fd825bc6c61e5ea96f10b8471b74b8",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "228.130000",
+          "size": "10950284"
+        }
+      },
+      "name": "whole-text-continuous-normal-boundary",
+      "decision": "reject: exceeds 1 GB"
+    },
+    {
+      "wall_seconds": 362.66,
+      "audio_seconds": 238.3,
+      "wall_per_audio": 1.5219,
+      "wav_bytes": 11438444,
+      "peak_rss_kib": 1403972,
+      "peak_rss_bytes": 1437667328,
+      "output_sha256": "3466b2c16f7924663624c376c6fba137da5e8df3a707a80d540d2ca0598abd13",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "238.300000",
+          "size": "11438444"
+        }
+      },
+      "name": "continuous-long-unpunctuated",
+      "decision": "reject: exceeds 1 GB"
+    },
+    {
+      "wall_seconds": 15.56,
+      "audio_seconds": 7.443333,
+      "wall_per_audio": 2.0905,
+      "wav_bytes": 357324,
+      "peak_rss_kib": 1284316,
+      "peak_rss_bytes": 1315139584,
+      "output_sha256": "cad05f03053b5eb9d08d6e5fce7badee0e8b5af023ab342c859d2a71a07561c8",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "7.443333",
+          "size": "357324"
+        }
+      },
+      "name": "misaki-intonation",
+      "decision": "reject: exceeds 1 GB"
+    },
+    {
+      "wall_seconds": 33.19,
+      "audio_seconds": 24.041958,
+      "wall_per_audio": 1.3805,
+      "wav_bytes": 1154058,
+      "peak_rss_kib": 1602448,
+      "peak_rss_bytes": 1640906752,
+      "output_sha256": "0f8d61077736135670c85787985aa255e6cd3a76c9d1987e28bac004584158eb",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "24.041958",
+          "size": "1154058"
+        }
+      },
+      "name": "misaki-reported-excerpt",
+      "decision": "reject: exceeds 1 GB"
+    }
+  ]
+}

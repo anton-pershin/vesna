@@ -2,7 +2,7 @@
 
 ## Selected configuration
 
-**Full-precision Kokoro v1.0 `bm_george`**, with voice identity `kokoro-en-gb-george-beb0d184`, replaces Piper Joe for new preparations in the documented deployment.
+**Full-precision Kokoro v1.0 `bm_george`**, with voice identity `kokoro-en-gb-george-continuous-500-beb0d184`, replaces Piper Joe for new preparations in the documented deployment.
 
 The [user listening decision](https://github.com/anton-pershin/vesna/issues/15#issuecomment-7279938249) is:
 
@@ -16,11 +16,13 @@ Selected settings:
 - Python 3.12.13, Linux x86_64, Intel Core i7-8550U, sequential CPU-only inference.
 - Model SHA-256 `beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a`.
 - Voice table SHA-256 `bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d`.
-- `lang="en-gb"`, speed 1.0, trimming enabled, sentence pause 0.25 seconds, clause pause 0.10 seconds.
-- Default Kokoro CPU session. Bounded 150-character chunks, preferring punctuation and whitespace, streamed into one mono 24,000 Hz PCM-16 WAV.
+- `lang="en-gb"`, speed 1.0, sentence pause 0.25 seconds, clause pause 0.10 seconds. The command passes `trim=True` for interface compatibility, but Kokoro's continuous path uses overlap/crossfade rather than batch trimming.
+- Default Kokoro CPU session with `continuous=True`. One complete sentence per model call; clause punctuation is used only when a sentence exceeds 500 characters. No ordinary-space splits. Segments stream into one mono 24,000 Hz PCM-16 WAV. An oversized sentence without a sentence/clause boundary is rejected before model loading.
 - Maximum input 4,000 characters; engine and worker TTS deadlines 600 seconds; worker lease 900 seconds; WAV limit 25,000,000 bytes.
 
 The engine and model terms are separate. `kokoro-LICENSE` retains Apache-2.0. `kokoro-README.md` and `kokoro-VOICES.md` retain upstream model and voice information. Piper model cards remain with the historical candidate samples.
+
+`environment.txt` records the base checkout used for the candidate experiments. The implementation revision is identified separately in `result.md`; the PR and CI record the exact reviewed head.
 
 ## Candidate listening comparison
 
@@ -41,12 +43,12 @@ The ratios compare only configurations within this run. They do not establish a 
 
 ## Final command-adapter samples
 
-The candidate samples above used the original unchunked evaluation command. The final Vesna command uses bounded 150-character streaming chunks. Regenerated George samples through that exact locked entry point are stored separately:
+The candidate samples above used the original unchunked evaluation command. The first implementation revision used bounded 150-character chunks. After the prosody review, the current command uses continuous sentence/clause segments of at most 500 characters. Regenerated George samples through the current locked entry point are stored separately:
 
 | Text | Durable sample | Wall seconds | Audio seconds | Ratio | Peak RSS | SHA-256 |
 |---|---|---:|---:|---:|---:|---|
-| Core | `audio/george-core-command.wav` | 13.83 | 24.905333 | 0.5553 | 699,498,496 bytes | `816b0f4d5585271f99a7fa2596e6a46231598709abbf1592e2e222134fb149e6` |
-| Punctuation | `audio/george-punctuation-command.wav` | 17.95 | 24.928667 | 0.7201 | 704,073,728 bytes | `314ff88431b7874b6a6a2207b2e41fcbbdb81ac6f23b86df0e9f30ebf7971c0e` |
+| Core | `audio/george-core-command.wav` | 26.52 | 26.500000 | 1.0008 | 589,602,816 bytes | `8bf763ff5832906f119f40fd6a4e4c028c0466584786d0731182d37228b93cce` |
+| Punctuation | `audio/george-punctuation-command.wav` | 28.63 | 27.000000 | 1.0604 | 585,281,536 bytes | `ef42d00673631d4362d4de13fe36ae943474693b9331b508b5e68d283d3cdb60` |
 
 Both direct samples passed the existing Vesna WAV validator. `command-adapter-evaluation.json` contains formats and complete measurements. These samples document the final chunking path; they do not change the user's recorded selection into a claim of new subjective superiority.
 
@@ -54,10 +56,29 @@ The same two matched texts also passed through the real generic `CommandSpeechEn
 
 | Text | Generic-adapter sample | Wall seconds | Audio seconds | Ratio | Peak RSS | SHA-256 |
 |---|---|---:|---:|---:|---:|---|
-| Core | `audio/george-core-generic.wav` | 14.10 | 24.905333 | 0.5661 | 694,308,864 bytes | `3e72d0c0c29d58c1b2a194392218a8b1294158ba8843d6973a8c479e92026d5e` |
-| Punctuation | `audio/george-punctuation-generic.wav` | 16.76 | 24.928667 | 0.6723 | 704,106,496 bytes | `8a5d84707597d0fbd98b4ea49a8aec192ab43c82bc6429e7ab0bf3b42179d6ab` |
+| Core | `audio/george-core-generic.wav` | 28.73 | 26.500000 | 1.0842 | 595,230,720 bytes | `77b1a327a3dd1bdaad7875eeacafd33644d88854f04dc5f2c7ef74f8d2d38ed3` |
+| Punctuation | `audio/george-punctuation-generic.wav` | 26.20 | 27.000000 | 0.9704 | 584,871,936 bytes | `0a0d3c8f7d7891cfaf39c412ef58115a565d33f060a825b70079c7e92e91a873` |
 
 Thus both matched texts have direct-entry-point and generic-command-adapter evidence. The later real article and Markdown run supplies additional generic-adapter and assembly coverage on different texts.
+
+## Prosody review after user feedback
+
+The [user review](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7298671390) reported an ordinary-space pause between `something` and `in`, and question/exclamation prosody that sounded like periods. `prosody-review.json` records the exact inputs, previous and revised segments, measurements, hashes, rejected approaches, and listening state.
+
+The exact previous implementation split the 778-character article paragraph after `something`. The revised command keeps `didn’t want to actually do something in the world` inside one complete 184-character sentence and uses continuous synthesis for every sentence. It makes no ordinary-space splits. Across the full extracted article, 31 paragraphs produce 104 sentence/clause segments with a maximum length of 261 characters; the reported phrase remains intact. Unit tests assert the exact regression and preserve `.`, `?`, and `!` as distinct terminal marks.
+
+Previous and revised durable samples:
+
+| Sample | Previous 150-character implementation | Revised continuous-sentence implementation |
+|---|---|---|
+| Exact reported article paragraph | `audio/review-current-reported-paragraph.wav` | `audio/review-revised-reported-paragraph.wav` |
+| Statement, question, and exclamation | `audio/review-current-intonation.wav` | `audio/review-revised-intonation.wav` |
+
+The revised reported paragraph used 788,376 KiB (807,297,024 bytes) peak RSS. The revised intonation sample used 540,268 KiB (553,234,432 bytes). Both are below 1 GB.
+
+**Listening status: pending.** The segmentation fix and punctuation preservation are verified, but the user must judge the audible continuity and question/exclamation tone. Kokoro exposes no direct pitch control here; pause settings change timing only. Vesna adds no artificial pitch shift. The PR remains draft until this listening decision is recorded.
+
+Rejected approaches include whole-text continuous synthesis (1,377,600 KiB on the normal boundary), a 3,994-character unpunctuated continuous sentence (1,403,972 KiB), Misaki G2P (1,284,316 KiB on the short intonation set), and packed 500-character sentence groups (1,114,440 KiB on the reported paragraph). None is part of the implementation.
 
 ## Boundary experiments
 
@@ -70,22 +91,25 @@ The controlled 3,999-character `boundary-text.txt` has SHA-256 `9f774fb05a923772
 | 400-character chunks, custom session | 192.91 | 11,606,022 | 1,330,604 KiB | 1,362,538,496 | Fail: memory and slower |
 | 250-character chunks, default session | 165.78 | 12,519,690 | 981,420 KiB | 1,004,974,080 | Fail: memory |
 | 150-character chunks, default session | 169.91 | 12,806,664 | 872,604 KiB | 893,546,496 | Pass |
-| **Final locked `vesna-kokoro`, 150-character chunks** | **156.52** | **12,805,640** | **872,852 KiB** | **893,800,448** | **Pass** |
+| Previous locked `vesna-kokoro`, 150-character chunks | 156.52 | 12,805,640 | 872,852 KiB | 893,800,448 | Pass; superseded by prosody review |
+| **Final continuous sentence/clause command** | **237.19** | **13,387,244** | **684,980 KiB** | **701,419,520** | **Pass** |
 
-The final ratio is 0.5867. Its output SHA-256 is `f5b2eb89ecf995c61bb8b9141a13c8c2497a0b1d05ce8444adc8c65a08241d6e`. The margin to decimal 1 GB is 106,199,552 bytes. The final run passes the 600-second and 25,000,000-byte limits. This is evidence for the recorded boundary text, not a guarantee for arbitrary text or concurrent TTS.
+The final continuous-sentence ratio is 0.8504. Its output SHA-256 is `418126058b82ed755e33bd0fc90c3dcceffc840e39964faa2e7c3859d0324bda`. The margin to decimal 1 GB is 298,580,480 bytes. The final run passes the 600-second and 25,000,000-byte limits. A separate 495-character unpunctuated sentence completed in 34.09 seconds, produced 1,485,644 bytes, and used 901,932 KiB (923,578,368 bytes) peak RSS. Its remaining decimal-1 GB margin is only 76,421,632 bytes, so 500 characters is a tested bound for this sample, not a general guarantee. A 3,994-character sentence without a boundary was rejected before synthesis with no output file. This is evidence for the recorded boundary texts, not a guarantee for arbitrary text or concurrent TTS.
 
 ## Real local preparation
 
 `live-preparation-results.json` records a controlled Quick Tunnel HTTPS run using the selected installed model, the real loopback adapter, and one worker:
 
-- Public `https://example.com/` article: one paragraph, 90,093-byte MP3, expected text present.
-- Controlled `live-sample.markdown`: four paragraphs including Vesna vocabulary and the punctuation set, original source SHA-256 preserved, 249,453-byte MP3.
-- Both manifests were read through the authenticated API and contained `kokoro-en-gb-george-beb0d184`.
-- Both complete MP3 artifacts decoded with FFmpeg without errors.
+- Public reported Substack article: 31 paragraphs, 6,327,597-byte MP3, expected `something in the world` text present. The complete revised article is retained as `audio/review-revised-article.mp3`.
+- Controlled `live-sample.markdown`: four paragraphs including Vesna vocabulary and the punctuation set, original source SHA-256 preserved, 268,653-byte MP3.
+- Both fresh manifests were read through the authenticated API and contained `kokoro-en-gb-george-continuous-500-beb0d184`.
+- Both complete fresh MP3 artifacts decoded with FFmpeg without errors.
 - Paragraph/timing identifiers and versions matched; full and partial audio requests passed `200`/`206`/`416` checks.
 - Unauthenticated artifact access returned `401`; sign-out invalidated the session; preparation continued after the submitting client closed.
-- API and TTS listened only on loopback. The Quick Tunnel exposed only the API, not TTS. Five synthesis requests returned `200` through loopback.
+- API and TTS listened only on loopback. The Quick Tunnel exposed only the API, not TTS. Thirty-five synthesis requests returned `200` through loopback.
 - The controlled services and tunnel stopped. No password, password hash, cookie, item ID, or private TTS address was added to this evidence.
+
+The earlier example.com/Markdown run is retained unchanged as `live-preparation-initial.json` under its original `kokoro-en-gb-george-beb0d184` identity. It is historical evidence, not the current continuous-article result.
 
 The temporary public application origin is recorded in the JSON and is not a stable deployment URL. No target-phone or Chromium run was repeated for this engine-only change; those unperformed checks are not claimed as new device evidence. Existing deterministic playback and assembly regressions passed.
 

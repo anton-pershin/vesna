@@ -45,7 +45,9 @@ The checkout is pinned to the reviewed issue #15 implementation. Do not substitu
 
 The model script downloads only public HTTPS files from pinned locations and verifies SHA-256 for the ONNX model, voice table, upstream model card, voice information, and Apache-2.0 license before installation. Keep all five files together under `/opt/vesna/models/kokoro`. Do not commit the downloaded assets. Synthesis uses no network service.
 
-The selected voice identity is `kokoro-en-gb-george-beb0d184`. Only new or failed-and-retried preparations use it; existing prepared versions keep their stored voice identity and audio and are not regenerated. The supplied environment examples set a 4,000-character paragraph limit in the API, worker, private TTS service, and engine command. They set the engine and worker TTS deadlines to 600 seconds and the worker lease to 900 seconds. Keep exactly one worker and sequential TTS requests. The WAV limit remains 25,000,000 bytes. See `evidence/british-tts-voice/` for the measured resource boundary and listening selection.
+The selected voice identity is `kokoro-en-gb-george-continuous-500-beb0d184`. Only new or failed-and-retried preparations use it; existing prepared versions keep their stored voice identity and audio and are not regenerated. The supplied environment examples set a 4,000-character paragraph limit in the API, worker, private TTS service, and engine command. They set the engine and worker TTS deadlines to 600 seconds and the worker lease to 900 seconds. Keep exactly one worker and sequential TTS requests. The WAV limit remains 25,000,000 bytes. See `evidence/british-tts-voice/` for the measured resource boundary and listening selection.
+
+To avoid mid-sentence seams, the command uses Kokoro continuous synthesis on one complete sentence at a time. A sentence over 500 characters is split only at clause punctuation; if no such boundary exists, the command rejects it before model loading. It never splits at an ordinary space. Question and exclamation marks remain in their full sentence context. Pause configuration controls timing only, not pitch, so the operator should use the published question/exclamation samples for the separate tonal listening check.
 
 Create the service account, data directory, and secret directory:
 
@@ -114,6 +116,16 @@ Run the versioned live runner against the current public origin:
 ```
 
 The runner verifies public article extraction, Markdown preservation, real prepared audio and timings, preparation after the submitting client disconnects, unauthenticated denial, sign-out, and `206`/`416` audio ranges. It reads each ready-version manifest and verifies the configured George voice identity. Its sequential article-and-Markdown deadline defaults to 3,600 seconds. Its output contains no password, cookie, item identifier, or private TTS address.
+
+For the issue #15 prosody regression, add these arguments to the same command and use the recorded evidence text:
+
+```sh
+  --article-url https://moresystem02.substack.com/p/at-yc-startup-school-no-one-cares \
+  --article-title-contains 'At YC Startup School' \
+  --article-text-contains 'something in the world'
+```
+
+The expected phrase is in `evidence/british-tts-voice/review-reported-paragraph.txt`. The previous and revised audio samples are in that directory.
 
 ## Live Chromium check
 
