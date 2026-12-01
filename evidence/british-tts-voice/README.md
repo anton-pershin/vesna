@@ -43,7 +43,7 @@ The ratios compare only configurations within this run. They do not establish a 
 
 ## Final command-adapter samples
 
-The candidate samples above used the original unchunked evaluation command. The first implementation revision used bounded 150-character chunks. After the prosody review, the current command uses continuous sentence/clause segments of at most 500 characters. Regenerated George samples through the current locked entry point are stored separately:
+The candidate samples above used the original unchunked evaluation command. The first implementation revision used bounded 150-character chunks. After the prosody and onset reviews, the current command uses non-continuous trimmed sentence/clause segments bounded by 500 characters and 510 tokens. Regenerated George samples through the current locked entry point are stored separately:
 
 | Text | Durable sample | Wall seconds | Audio seconds | Ratio | Peak RSS | SHA-256 |
 |---|---|---:|---:|---:|---:|---|
@@ -65,11 +65,11 @@ Thus both matched texts have direct-entry-point and generic-command-adapter evid
 
 The [user review](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7298671390) reported an ordinary-space pause between `something` and `in`, and question/exclamation prosody that sounded like periods. `prosody-review.json` records the exact inputs, previous and revised segments, measurements, hashes, rejected approaches, and listening state.
 
-The exact previous implementation split the 778-character article paragraph after `something`. The revised command keeps `didn’t want to actually do something in the world` inside one complete 184-character sentence and uses continuous synthesis for every sentence. It makes no ordinary-space splits. Across the full extracted article, 31 paragraphs produce 104 sentence/clause segments with a maximum length of 261 characters; the reported phrase remains intact. Unit tests assert the exact regression and preserve `.`, `?`, and `!` as distinct terminal marks.
+The exact previous implementation split the 778-character article paragraph after `something`. The current command keeps `didn’t want to actually do something in the world` inside one complete 184-character sentence and uses non-continuous trimmed synthesis for every sentence. It makes no ordinary-space splits. Across the full extracted article, 31 paragraphs produce 104 sentence/clause segments with a maximum length of 261 characters; the reported phrase remains intact. Unit tests assert the exact regression and preserve `.`, `?`, and `!` as distinct terminal marks.
 
 Previous and revised durable samples:
 
-| Sample | Previous 150-character implementation | Revised continuous-sentence implementation |
+| Sample | Previous 150-character implementation | Current non-continuous trimmed implementation |
 |---|---|---|
 | Exact reported article paragraph | `audio/review-current-reported-paragraph.wav` | `audio/review-revised-reported-paragraph.wav` |
 | Statement, question, and exclamation | `audio/review-current-intonation.wav` | `audio/review-revised-intonation.wav` |
@@ -124,7 +124,7 @@ The current non-continuous ratio is 0.6905. Its output SHA-256 is `e4d7ef733e37b
 - A Quick Tunnel 530 interrupted the first attempt after 20 requests. The same two items resumed without duplicate submission and completed the remaining 15 requests; durable speech stages were reused.
 - The controlled services and tunnel stopped. No password, password hash, cookie, item ID, or private TTS address was added to this evidence.
 
-The earlier example.com/Markdown run is retained unchanged as `live-preparation-initial.json` under its original `kokoro-en-gb-george-beb0d184` identity. It is historical evidence, not the current continuous-article result. The no-lead-in continuous Substack run is likewise preserved as `live-preparation-continuous.json` under `kokoro-en-gb-george-continuous-500-beb0d184`, with its own durable `audio/review-continuous-article.mp3`. The failed 100 ms lead-in run is preserved as `live-preparation-onset100.json` and `audio/review-onset100-article.mp3`.
+The earlier example.com/Markdown run is retained unchanged as `live-preparation-initial.json` under its original `kokoro-en-gb-george-beb0d184` identity. It is historical evidence, not the current non-continuous article result. The no-lead-in continuous Substack run is likewise preserved as `live-preparation-continuous.json` under `kokoro-en-gb-george-continuous-500-beb0d184`, with its own durable `audio/review-continuous-article.mp3`. The failed 100 ms lead-in run is preserved as `live-preparation-onset100.json` and `audio/review-onset100-article.mp3`.
 
 The temporary public application origin is recorded in the JSON and is not a stable deployment URL. No target-phone or Chromium run was repeated for this engine-only change; those unperformed checks are not claimed as new device evidence. Existing deterministic playback and assembly regressions passed.
 
