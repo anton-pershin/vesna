@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import http.client
+from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import socket
 import sys
@@ -96,6 +97,25 @@ def test_private_adapter_uses_injected_fake_engine(settings):
         validate_wav(response.content)
         assert response.headers["cache-control"] == "no-store"
         assert client.post("/synthesize", json={"text": " "}).status_code == 422
+
+
+def test_private_adapter_applies_configured_paragraph_limit(settings):
+    class Engine:
+        def __init__(self):
+            self.calls = []
+
+        def synthesize(self, text):
+            self.calls.append(text)
+            return make_wav()
+
+    engine = Engine()
+    bounded = replace(settings, max_paragraph_chars=40)
+    with TestClient(create_tts_app(bounded, engine=engine)) as client:
+        assert client.post("/synthesize", json={"text": "x" * 40}).status_code == 200
+        response = client.post("/synthesize", json={"text": "x" * 41})
+    assert response.status_code == 422
+    assert response.json() == {"detail": "Text exceeds the configured paragraph limit."}
+    assert engine.calls == ["x" * 40]
 
 
 def test_private_adapter_sanitizes_engine_errors(settings):

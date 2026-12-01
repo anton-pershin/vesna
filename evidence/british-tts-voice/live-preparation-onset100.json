@@ -1,0 +1,54 @@
+{
+  "public_origin": "https://there-effort-primary-would.trycloudflare.com",
+  "tts_voice_id": "kokoro-en-gb-george-continuous-500-onset100-beb0d184",
+  "results": [
+    {
+      "check": "article_live",
+      "status": "pass",
+      "title": "At YC Startup School, No One Cares About Anything",
+      "source_url": "https://moresystem02.substack.com/p/at-yc-startup-school-no-one-cares",
+      "paragraphs": 31,
+      "text_characters": 11434,
+      "manifest_voice_id": "kokoro-en-gb-george-continuous-500-onset100-beb0d184",
+      "audio_bytes": 6411309,
+      "audio_sha256": "2d1f7ec473b2ec9ce874cf34f236ea56491d1886b7c735dd5ef143e071c3e26f",
+      "range_206": true,
+      "range_416": true,
+      "unauthenticated_artifact_status": 401,
+      "expected_text_present": true,
+      "credentials_recorded": false,
+      "complete_ffmpeg_decode": "pass",
+      "durable_audio_path": "audio/review-onset100-article.mp3"
+    },
+    {
+      "check": "markdown_live",
+      "status": "pass",
+      "title": "live-sample",
+      "filename": "live-sample.markdown",
+      "paragraphs": 4,
+      "source_sha256": "a453f71ca7d7213a2d59d8fcab6020ac7f04c6bfdad42be778330cfbecf49e34",
+      "manifest_voice_id": "kokoro-en-gb-george-continuous-500-onset100-beb0d184",
+      "audio_bytes": 275181,
+      "audio_sha256": "cfcfc2b03e6313bbcaad6139da99dbb0063555251161fd01bee0d8273a4032e4",
+      "range_206": true,
+      "range_416": true,
+      "unauthenticated_artifact_status": 401,
+      "timing_version_matches_text": true,
+      "preparation_continued_after_disconnect": true,
+      "sign_out_invalidated_session": true,
+      "credentials_recorded": false,
+      "complete_ffmpeg_decode": "pass"
+    }
+  ],
+  "deployment_checks": {
+    "quick_tunnel_protocol": "HTTPS to application; no TTS tunnel",
+    "api_listener_loopback_only": true,
+    "tts_listener_loopback_only": true,
+    "public_tts_exposure": false,
+    "real_loopback_synthesis_successful_requests": 35,
+    "one_worker": true,
+    "controlled_processes_stopped": true,
+    "credentials_or_password_hashes_in_logs": false
+  },
+  "verification_note": "Fresh continuous-sentence run with 100 ms onset lead-in. Independent validation confirmed fresh manifests, hashes, 35 loopback requests, and complete MP3 decoding."
+}

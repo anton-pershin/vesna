@@ -1,0 +1,464 @@
+{
+  "status": "pass",
+  "technical_checks": "pass",
+  "user_feedback": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7298671390",
+  "latest_user_feedback": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7316388568",
+  "article_url": "https://moresystem02.substack.com/p/at-yc-startup-school-no-one-cares",
+  "article_segmentation": {
+    "extracted_text_sha256": "a0bb5da900d4d8e1e49a1cafaa07d5d16656886b714ecdad7d9e523930fa5ce5",
+    "paragraphs": 31,
+    "segments": 104,
+    "maximum_segment_characters": 261,
+    "all_segments_within_500_character_bound": true,
+    "reported_phrase_intact": true
+  },
+  "current_voice_identity": "kokoro-en-gb-george-sentence-500-trim-gap500-beb0d184",
+  "single_native_batch_results": "noncontinuous-batch-check.json",
+  "settings": {
+    "continuous": false,
+    "trim": true,
+    "max_segment_characters": 500,
+    "ordinary_space_splits": false,
+    "artificial_pitch_shift": false,
+    "onset_lead_in_seconds": 0.0,
+    "sentence_join_gap_seconds": 0.5,
+    "clause_join_gap_seconds": 0.1
+  },
+  "mid_sentence_regression": {
+    "input_path": "review-reported-paragraph.txt",
+    "input_sha256": "64607062543f2cfbb5f3d988a14d85a9d6a466f09afca56fb80d02aaa43e9397",
+    "previous_chunks": [
+      {
+        "characters": 142,
+        "text": "I wish I had an uncommon opinion. Most of the folks I talked to were similarly disillusioned or irritated by the event. Many of them expressed",
+        "audio_seconds": 9.6
+      },
+      {
+        "characters": 147,
+        "text": "similar frustrations, that everyone was just a poser and that they all wanted the clout of being a founder but didn’t want to actually do something",
+        "audio_seconds": 8.832
+      },
+      {
+        "characters": 143,
+        "text": "in the world. The most cynical among them said that the best part about the event was the free AI credits they got for attending. The brilliant",
+        "audio_seconds": 8.725333333333333
+      },
+      {
+        "characters": 145,
+        "text": "computer science, engineering and math students in attendance have all been sold the incredible transformative power of technology and believe in",
+        "audio_seconds": 9.898666666666667
+      },
+      {
+        "characters": 148,
+        "text": "that power to make the world a better place. Then, they attend startup school and hear a lot about how the technology is transformative, and nothing",
+        "audio_seconds": 9.621333333333334
+      },
+      {
+        "characters": 48,
+        "text": "about how we’re making the world a better place.",
+        "audio_seconds": 3.156625
+      }
+    ],
+    "revised_segments": [
+      {
+        "characters": 33,
+        "text": "I wish I had an uncommon opinion."
+      },
+      {
+        "characters": 85,
+        "text": "Most of the folks I talked to were similarly disillusioned or irritated by the event."
+      },
+      {
+        "characters": 184,
+        "text": "Many of them expressed similar frustrations, that everyone was just a poser and that they all wanted the clout of being a founder but didn’t want to actually do something in the world."
+      },
+      {
+        "characters": 115,
+        "text": "The most cynical among them said that the best part about the event was the free AI credits they got for attending."
+      },
+      {
+        "characters": 204,
+        "text": "The brilliant computer science, engineering and math students in attendance have all been sold the incredible transformative power of technology and believe in that power to make the world a better place."
+      },
+      {
+        "characters": 152,
+        "text": "Then, they attend startup school and hear a lot about how the technology is transformative, and nothing about how we’re making the world a better place."
+      }
+    ],
+    "previous_split_between_something_and_in": true,
+    "revised_phrase_intact": true,
+    "segmentation_status": "pass",
+    "listening_status": "pass",
+    "acceptance_comment": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7301845154"
+  },
+  "onset_regression": {
+    "input_path": "onset-sample-text.txt",
+    "input_sha256": "2f896d352be853e7fe1f7f29382d60032316cd1e70a9426246aeee9c98a0250f",
+    "previous_first_active_frame_seconds": 0.0,
+    "previous_first_phoneme": {
+      "phoneme": "ð",
+      "start": 0.0,
+      "end": 0.05
+    },
+    "noncontinuous_trimmed_reference": {
+      "first_active_frame_seconds": 0.03,
+      "first_phoneme_start_seconds": 0.08666666666666667
+    },
+    "lead_in_seconds": 0.1,
+    "lead_in_frames": 2400,
+    "fixed_first_active_frame_seconds": 0.1,
+    "leading_silence_verified": true,
+    "model_audio_discarded_by_lead_in": false,
+    "model_audio_retention_evidence": "Implementation write order and exact PCM unit test. Previous and fixed WAVs are separate inference outputs and are not expected to have byte-identical model portions.",
+    "timing_provenance": {
+      "method": "Pinned kokoro-onnx 0.6.1 Kokoro.create_timed with continuous=True/False and trim variants; raw records retained.",
+      "activity_method": "10 ms RMS frames with -45 dB threshold relative to maximum RMS",
+      "raw_records": [
+        "onset-continuous-timing.json",
+        "onset-noncontinuous-trimmed-timing.json",
+        "onset-noncontinuous-untrimmed-timing.json"
+      ]
+    },
+    "technical_status": "pass",
+    "lead_in_listening_status": "fail",
+    "lead_in_rejection_comment": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7303509467",
+    "candidate_mode": "noncontinuous-trim",
+    "candidate_first_active_frame_seconds": 0.03,
+    "candidate_first_phoneme_start_seconds": 0.08666666666666667,
+    "candidate_listening_status": "pass",
+    "candidate_acceptance_comment": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7309176834",
+    "accepted_sample_path": "audio/onset-accepted-then.wav",
+    "accepted_sample_sha256": "d1d41ec20029d0ebc740638f254ff7dab5ea47ab6fd0113623c1b7b4451ddb1c",
+    "current_sample_path": "audio/onset-noncontinuous-then.wav",
+    "acceptance_scope": "The retained accepted_sample_path is the exact user-accepted WAV. current_sample_path is a regenerated gap500-era file and does not inherit sample-specific acceptance.",
+    "listening_status": "pass",
+    "note": "The 100 ms lead-in did not resolve the audible defect. The active candidate changes generation mode to non-continuous trim=True; its onset timing differs from continuous synthesis."
+  },
+  "gap_review": {
+    "user_feedback": "https://github.com/anton-pershin/vesna/pull/16#issuecomment-7316388568",
+    "previous_voice_identity": "kokoro-en-gb-george-sentence-500-trim-beb0d184",
+    "current_voice_identity": "kokoro-en-gb-george-sentence-500-trim-gap500-beb0d184",
+    "previous_observed_sentence_gaps_seconds": [
+      0.25,
+      0.31
+    ],
+    "configured_sentence_gap_seconds": 0.5,
+    "configured_clause_gap_seconds": 0.1,
+    "engine_sentence_pause": 0.0,
+    "sentence_gap_frames": 12000,
+    "clause_gap_frames": 2400,
+    "trailing_join_gap": false,
+    "previous_samples": [
+      "audio/gap-previous-paragraph.wav",
+      "audio/gap-previous-core.wav"
+    ],
+    "current_samples": [
+      "audio/review-revised-reported-paragraph.wav",
+      "audio/george-core-command.wav"
+    ],
+    "sample_sha256": {
+      "audio/gap-previous-paragraph.wav": "f7b1f30124dd929a174e5040ac0d72e018aa5caeb2acafb5294b9eb2aa69156d",
+      "audio/gap-previous-core.wav": "22b7abbcaf3197de1f6ade291619e84fbc9640b77d8b15d0a44dd4283c96f8b0",
+      "audio/review-revised-reported-paragraph.wav": "cb1c0c25b6c7c4507cab66432c920be09dfe6e90779c6f29412dcc222d8e8b0d",
+      "audio/george-core-command.wav": "1a7e4ecb9109c150279270690d1d0fb0a597e57fa4b2fea420f7a53a303048e2"
+    },
+    "technical_status": "pass",
+    "listening_status": "pass"
+  },
+  "intonation_regression": {
+    "input_path": "review-intonation.txt",
+    "input_sha256": "e670805583d1af8db5d6ec40462e0fc91d0034d9fbcc72f00008fd65c0dab28e",
+    "terminal_marks": [
+      ".",
+      "?",
+      "!"
+    ],
+    "complete_sentences": [
+      "The company had a clear plan.",
+      "Why did the hacked company have to tell them?",
+      "They broke their backs lifting Moloch to Heaven!"
+    ],
+    "punctuation_preservation_status": "pass",
+    "question_and_exclamation_listening_status": "removed",
+    "note": "The user removed question/exclamation tonal quality from issue #15 scope. Punctuation preservation remains verified."
+  },
+  "samples": {
+    "current-reported-paragraph": {
+      "wall_seconds": 46.73,
+      "audio_seconds": 49.833958,
+      "wall_per_audio": 0.9377,
+      "wav_bytes": 2392074,
+      "peak_rss_kib": 679808,
+      "peak_rss_bytes": 696123392,
+      "output_sha256": "6cc7ff1277c01a6c21c68d7b3212489e3fe349428341a762a1069cae6d28d394",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "49.833958",
+          "size": "2392074"
+        }
+      },
+      "sample_path": "audio/review-current-reported-paragraph.wav",
+      "existing_wav_validator": "pass"
+    },
+    "revised-reported-paragraph": {
+      "wall_seconds": 46.52,
+      "audio_seconds": 52.441333,
+      "wall_per_audio": 0.8871,
+      "wav_bytes": 2517228,
+      "peak_rss_kib": 796752,
+      "peak_rss_bytes": 815874048,
+      "output_sha256": "cb1c0c25b6c7c4507cab66432c920be09dfe6e90779c6f29412dcc222d8e8b0d",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "52.441333",
+          "size": "2517228"
+        }
+      },
+      "sample_path": "audio/review-revised-reported-paragraph.wav",
+      "existing_wav_validator": "pass"
+    },
+    "current-intonation": {
+      "wall_seconds": 7.31,
+      "audio_seconds": 7.412,
+      "wall_per_audio": 0.9862,
+      "wav_bytes": 355820,
+      "peak_rss_kib": 602256,
+      "peak_rss_bytes": 616710144,
+      "output_sha256": "0b995045d9d598d0dd14fd5691d9f005dd66e30fe7d36690452edc02999d9fef",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "7.412000",
+          "size": "355820"
+        }
+      },
+      "sample_path": "audio/review-current-intonation.wav",
+      "existing_wav_validator": "pass"
+    },
+    "revised-intonation": {
+      "wall_seconds": 11.15,
+      "audio_seconds": 9.106667,
+      "wall_per_audio": 1.2244,
+      "wav_bytes": 437164,
+      "peak_rss_kib": 534924,
+      "peak_rss_bytes": 547762176,
+      "output_sha256": "8e68c03ea6abb1bda333e98f7914796c61b0074ff027cf9f5c50c9f97f032455",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "9.106667",
+          "size": "437164"
+        }
+      },
+      "sample_path": "audio/review-revised-intonation.wav",
+      "existing_wav_validator": "pass"
+    },
+    "current-onset": {
+      "wall_seconds": 6.19,
+      "audio_seconds": 1.75,
+      "wall_per_audio": 3.5371,
+      "wav_bytes": 84044,
+      "peak_rss_kib": 500008,
+      "peak_rss_bytes": 512008192,
+      "output_sha256": "c1f6e9447050a3be9a911925e4c317c35011c4e950abadb472390b7942ff89e0",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "1.750000",
+          "size": "84044"
+        }
+      },
+      "sample_path": "audio/onset-current-then.wav",
+      "existing_wav_validator": "pass"
+    },
+    "fixed-onset": {
+      "wall_seconds": 5.84,
+      "audio_seconds": 1.85,
+      "wall_per_audio": 3.1568,
+      "wav_bytes": 88844,
+      "peak_rss_kib": 500384,
+      "peak_rss_bytes": 512393216,
+      "output_sha256": "71d24ec718c7aa38fe495363f6dbd8605f8eb847604d572298149a6a6ffcd093",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "1.850000",
+          "size": "88844"
+        }
+      },
+      "sample_path": "audio/onset-fixed-then.wav",
+      "existing_wav_validator": "pass"
+    },
+    "noncontinuous-onset": {
+      "wall_seconds": 5.53,
+      "audio_seconds": 1.472,
+      "wall_per_audio": 3.7568,
+      "wav_bytes": 70700,
+      "peak_rss_kib": 500300,
+      "peak_rss_bytes": 512307200,
+      "output_sha256": "59f1617e910788e6382c1dae45076ae118ea06e37dbaf46a8ba25b7de794987b",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "1.472000",
+          "size": "70700"
+        }
+      },
+      "sample_path": "audio/onset-noncontinuous-then.wav",
+      "existing_wav_validator": "pass"
+    }
+  },
+  "rejected_memory_candidates": [
+    {
+      "wall_seconds": 322.32,
+      "audio_seconds": 228.13,
+      "wall_per_audio": 1.4129,
+      "wav_bytes": 10950284,
+      "peak_rss_kib": 1377600,
+      "peak_rss_bytes": 1410662400,
+      "output_sha256": "cda87c45a3127e8a43973e68a09e3c14f5fd825bc6c61e5ea96f10b8471b74b8",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "228.130000",
+          "size": "10950284"
+        }
+      },
+      "name": "whole-text-continuous-normal-boundary",
+      "decision": "reject: exceeds 1 GB"
+    },
+    {
+      "wall_seconds": 362.66,
+      "audio_seconds": 238.3,
+      "wall_per_audio": 1.5219,
+      "wav_bytes": 11438444,
+      "peak_rss_kib": 1403972,
+      "peak_rss_bytes": 1437667328,
+      "output_sha256": "3466b2c16f7924663624c376c6fba137da5e8df3a707a80d540d2ca0598abd13",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "238.300000",
+          "size": "11438444"
+        }
+      },
+      "name": "continuous-long-unpunctuated",
+      "decision": "reject: exceeds 1 GB"
+    },
+    {
+      "wall_seconds": 15.56,
+      "audio_seconds": 7.443333,
+      "wall_per_audio": 2.0905,
+      "wav_bytes": 357324,
+      "peak_rss_kib": 1284316,
+      "peak_rss_bytes": 1315139584,
+      "output_sha256": "cad05f03053b5eb9d08d6e5fce7badee0e8b5af023ab342c859d2a71a07561c8",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "7.443333",
+          "size": "357324"
+        }
+      },
+      "name": "misaki-intonation",
+      "decision": "reject: exceeds 1 GB"
+    },
+    {
+      "wall_seconds": 33.19,
+      "audio_seconds": 24.041958,
+      "wall_per_audio": 1.3805,
+      "wav_bytes": 1154058,
+      "peak_rss_kib": 1602448,
+      "peak_rss_bytes": 1640906752,
+      "output_sha256": "0f8d61077736135670c85787985aa255e6cd3a76c9d1987e28bac004584158eb",
+      "format": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le",
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "24.041958",
+          "size": "1154058"
+        }
+      },
+      "name": "misaki-reported-excerpt",
+      "decision": "reject: exceeds 1 GB"
+    }
+  ]
+}

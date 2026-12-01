@@ -1,0 +1,42 @@
+{
+  "method": "Pinned Kokoro tokenizer phonemize + tokenize(limit=None); non-continuous create uses one native batch at <=510 tokens",
+  "limit": 510,
+  "sources": {
+    "article": {
+      "sha256": "a0bb5da900d4d8e1e49a1cafaa07d5d16656886b714ecdad7d9e523930fa5ce5",
+      "segments": 104,
+      "maximum_tokens": 284,
+      "all_segments_one_native_batch": true
+    },
+    "normal-boundary": {
+      "sha256": "9f774fb05a923772cd49141c9f2775cbd4b9674ba31aad11c22b700c1092e69a",
+      "segments": 50,
+      "maximum_tokens": 100,
+      "all_segments_one_native_batch": true
+    },
+    "unpunctuated-boundary": {
+      "sha256": "d5508ea96191f08987224ccc558d39ce642171f703d35eab8076ad8c35a9ec41",
+      "segments": 1,
+      "maximum_tokens": 421,
+      "all_segments_one_native_batch": true
+    },
+    "core": {
+      "sha256": "d586c2a5ed7dc42c00a0a0536b094337cd868a1d0797151bf590f53f51e44fb4",
+      "segments": 6,
+      "maximum_tokens": 96,
+      "all_segments_one_native_batch": true
+    },
+    "punctuation": {
+      "sha256": "cf5193532834a559c8b4287663b3c548f33524afb784bddb2a3f34ac062e111e",
+      "segments": 7,
+      "maximum_tokens": 83,
+      "all_segments_one_native_batch": true
+    }
+  },
+  "rejected_over_token_segment": {
+    "sha256": "2cc99c019693c02c21e76c172688e09d96f2254a609a7bf4bf3bd3ded31cbe03",
+    "characters": 495,
+    "tokens": 531,
+    "rejected_before_inference": true
+  }
+}

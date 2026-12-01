@@ -18,13 +18,16 @@ test = [
 ]
 tts = [
   "onnxruntime==1.31.1",
-  "piper-tts==1.8.0",
+  "kokoro-onnx==0.6.1",
+  "numpy==2.5.5",
+  "soundfile==0.13.1",
 ]
 
 [project.scripts]
 vesna-api = "vesna.api_main:main"
 vesna-worker = "vesna.worker_main:main"
 vesna-tts = "vesna.tts_main:main"
+vesna-kokoro = "vesna.kokoro_main:main"
 vesna-password-hash = "vesna.password_cli:main"
 
 [build-system]

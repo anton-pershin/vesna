@@ -6,7 +6,7 @@ The article path composes `ComouratAdapter` with only comourat's public `PageFet
 
 ## Requirements, installation, and tests
 
-Use Python 3.12 and install FFmpeg and FFprobe as system dependencies. The selected live engine is Piper `en_US-joe-medium`; install its optional locked dependencies and pinned public model as described in `deploy/README.md`.
+Use Python 3.12 and install FFmpeg and FFprobe as system dependencies. The selected live engine is full-precision Kokoro v1.0 with the British male `bm_george` voice; install its optional locked dependencies and pinned public model as described in `deploy/README.md`.
 
 ```sh
 UV_PROJECT_ENVIRONMENT=/tmp/vesna-venv uv sync --project server --extra test --extra tts --locked
@@ -37,6 +37,12 @@ vesna-tts --host 127.0.0.1 --port 8765
 
 `vesna-worker --once` claims at most one durable job, which is useful for controlled checks. Run exactly one worker in the single-machine deployment. Worker concurrency is fixed at one process, one claimed job at a time, and one paragraph synthesis request at a time; do not start additional workers to increase throughput. `vesna-tts` rejects every non-loopback bind address. The TTS engine command uses `{input}` and `{output}` placeholders for a UTF-8 text-file path and WAV-output path. It is split into argv and executed directly without a shell; source text is never placed in process arguments. Configure only the worker with the private TTS URL and expose only the API port through the Quick Tunnel.
 
+The selected `vesna-kokoro` command loads full-precision Kokoro v1.0 once per paragraph and synthesizes `bm_george` with British `en-gb`, speed 1.0, a 0.50-second sentence-join pause, and a 0.10-second clause-join pause. It uses `continuous=False` with `trim=True` on one complete sentence at a time, preserving the user-accepted non-continuous onset. The engine receives `sentence_pause=0.0`; Vesna adds explicit digital silence between returned segments: 0.50 seconds after sentence-ending punctuation, 0.10 seconds after a forced clause split, and no added gap after the final segment. If a sentence exceeds 500 characters, the command splits only at clause punctuation; an over-500-character sentence without a sentence/clause boundary is rejected before model loading. Every segment must also fit Kokoro's 510-token single-batch limit; larger segments are rejected before inference or output creation so native word-gap batching cannot reappear. It streams the segments into one mono 24,000 Hz PCM-16 WAV. The command accepts at most 4,000 characters overall. The deployment examples also set the API/worker/private-TTS paragraph limit to 4,000, both TTS deadlines to 600 seconds, and the worker lease to 900 seconds. Existing prepared versions and their voice identities are not regenerated.
+
+Question and exclamation marks stay in their original sentence context. The user removed question/exclamation tonal quality from issue #15 scope; no further pitch tuning is required. The [user accepted the 0.50-second sentence gaps](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7316388568).
+
+The splitter requires whitespace after terminal punctuation. It can split abbreviations such as `Mr.` into separate segments. This is a known limit of the bounded profile.
+
 The API uses the configured `VESNA_PUBLIC_ORIGIN` for strict mutation `Origin` checks. It ignores Host and forwarded headers for security decisions and never constructs artifact URLs from them. A changed Quick Tunnel URL is a new origin and requires a corresponding configuration change and a new sign-in.
 
 ## Environment variables
@@ -55,19 +61,19 @@ All values are read from the process environment; there is no implicit credentia
 | `VESNA_UPLOAD_MAX_BYTES` | API | Maximum Markdown file bytes; default `1048576`; the limit is inclusive. |
 | `VESNA_REQUEST_MAX_BYTES` | API | Maximum complete mutation request; default `1261568`; must exceed upload limit by at least 4096 bytes. |
 | `VESNA_MAX_PARAGRAPHS` | worker | Maximum source paragraphs; default `500`. |
-| `VESNA_MAX_PARAGRAPH_CHARS` | worker | Maximum characters per paragraph; default `20000`. |
+| `VESNA_MAX_PARAGRAPH_CHARS` | API, worker, TTS | Maximum characters per paragraph; application default `20000`. The selected Kokoro environment examples set `4000`; the private TTS endpoint enforces the same configured value. |
 | `VESNA_ARTICLE_CONNECT_TIMEOUT` | worker | comourat connection timeout seconds; default `10`. |
 | `VESNA_ARTICLE_READ_TIMEOUT` | worker | comourat read timeout seconds; default `30`. |
 | `VESNA_ARTICLE_OVERALL_TIMEOUT` | worker | comourat overall deadline seconds; default `60`. |
 | `VESNA_TTS_URL` | worker | Private HTTP URL with literal `127.0.0.1` or `::1` and a synthesis path; default `http://127.0.0.1:8765/synthesize`. Hostnames, HTTPS, credentials, and query strings are rejected. |
 | `VESNA_TTS_CONNECT_TIMEOUT` | worker | TTS connection timeout seconds; default `2`. |
-| `VESNA_TTS_OVERALL_TIMEOUT` | worker | Overall deadline for each sequential TTS request; default `120`. |
+| `VESNA_TTS_OVERALL_TIMEOUT` | worker | Overall deadline for each sequential TTS request; application default `120`, selected Kokoro profile `600`. |
 | `VESNA_TTS_RESPONSE_MAX_BYTES` | worker, TTS | Maximum WAV response/output bytes; default `25000000`. |
-| `VESNA_TTS_ENGINE_COMMAND` | TTS | **Required for TTS.** Local argv command containing `{input}` and `{output}` placeholders. |
-| `VESNA_TTS_ENGINE_TIMEOUT` | TTS | Local engine process deadline seconds; default `120`. |
+| `VESNA_TTS_ENGINE_COMMAND` | TTS | **Required for TTS.** Local argv command containing `{input}` and `{output}` placeholders. The selected profile uses `vesna-kokoro` with the pinned model, `bm_george`, and explicit voice settings. |
+| `VESNA_TTS_ENGINE_TIMEOUT` | TTS | Local engine process deadline seconds; application default `120`, selected Kokoro profile `600`. |
 | `VESNA_WORKER_POLL_SECONDS` | worker | Idle database poll interval; default `0.25`. |
-| `VESNA_WORKER_LEASE_SECONDS` | worker | Renewable transactional claim lease; default `300`. |
-| `VESNA_VOICE_ID` | worker | Non-secret selected voice/configuration identity recorded in manifests; default `local-default`. Set this to the evaluated live configuration identity. |
+| `VESNA_WORKER_LEASE_SECONDS` | worker | Renewable transactional claim lease; application default `300`, selected Kokoro profile `900` so it exceeds the 600-second TTS call deadline. |
+| `VESNA_VOICE_ID` | worker | Non-secret selected voice/configuration identity recorded in manifests; application default `local-default`. The selected Kokoro profile uses `kokoro-en-gb-george-sentence-500-trim-gap500-beb0d184`. |
 | `VESNA_FFMPEG` | worker | FFmpeg executable/argv; default `ffmpeg`. |
 | `VESNA_FFPROBE` | worker | FFprobe executable/argv; default `ffprobe`. |
 
@@ -89,7 +95,7 @@ The API and worker share a persistent per-item Linux filesystem lock. The worker
 
 ## Explicit live checks
 
-Use `deploy/README.md` for the single-machine Piper/Quick Tunnel deployment, the `application_live_checks.py` source and artifact runner, the `deploy/browser_live_check.cjs` real-Chromium runner, controlled redirect setup, and target-phone procedures. These checks require explicit external configuration and are never part of deterministic CI.
+Use `deploy/README.md` for the single-machine Kokoro/Quick Tunnel deployment, the `application_live_checks.py` source and artifact runner, the `deploy/browser_live_check.cjs` real-Chromium runner, controlled redirect setup, and target-phone procedures. These checks require explicit external configuration and are never part of deterministic CI.
 
 The M2 protected-fetch and source checks remain separate explicit procedures; they are not run by deterministic tests:
 
