@@ -1,6 +1,6 @@
 # Issue #15 implementation result
 
-**Implementation revision**: `3332c56fa7a01f38e35e9bf6398942d9808c0319`
+**Implementation revision**: `805e70df1793cdb858fa6ddb3f5bcb47a35535d2`
 
 **Result**: technical, resource, regression, and accepted-continuity checks pass. The sentence-onset listening decision is pending, and the PR remains draft. There is no separate validation subproject, so full validation is not applicable.
 
