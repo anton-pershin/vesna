@@ -8,7 +8,12 @@ import wave
 import numpy as np
 import pytest
 
+from comourat.models import ArticleResult
+
+from conftest import ORIGIN, FakeArticle, sign_in
+from vesna.audio import AudioAssembler
 from vesna.kokoro_main import MAX_INPUT_CHARS, MAX_SEGMENT_CHARS, _join_pause_seconds, main
+from vesna.worker import Worker
 
 
 class FakeTokenizer:
@@ -33,6 +38,23 @@ class FakeKokoro:
         return self.sample.copy(), self.sample_rate
 
 
+class SelectiveZeroTokenizer(FakeTokenizer):
+    def __init__(self, zero_texts):
+        self.zero_texts = set(zero_texts)
+
+    def tokenize(self, phonemes, limit=None):
+        if phonemes in self.zero_texts:
+            return []
+        return list(phonemes)
+
+
+class ZeroRejectingKokoro(FakeKokoro):
+    def create(self, text: str, **kwargs):
+        if not self.tokenizer.tokenize(text, limit=None):
+            raise ValueError("Nothing to synthesize: controlled zero-token segment")
+        return super().create(text, **kwargs)
+
+
 def arguments(input_path, output_path, tmp_path, *extra):
     return [
         "--model", str(tmp_path / "model.onnx"),
@@ -42,6 +64,29 @@ def arguments(input_path, output_path, tmp_path, *extra):
         "--output", str(output_path),
         *extra,
     ]
+
+
+class ControlledKokoroTts:
+    def __init__(self, root):
+        self.root = root
+        self.requests = []
+        self.inference_calls = []
+
+    def synthesize(self, text):
+        index = len(self.requests)
+        self.requests.append(text)
+        input_path = self.root / f"controlled-input-{index}.txt"
+        output_path = self.root / f"controlled-output-{index}.wav"
+        input_path.write_text(text, encoding="utf-8")
+        engine = ZeroRejectingKokoro(
+            "model",
+            "voices",
+            sample=np.ones(2400, dtype=np.float32) * 0.1,
+            calls=self.inference_calls,
+        )
+        engine.tokenizer = SelectiveZeroTokenizer({")", "\u200b"})
+        main(arguments(input_path, output_path, self.root), engine_factory=lambda *_: engine)
+        return output_path.read_bytes()
 
 
 def test_selected_george_settings_and_pcm_wav(tmp_path):
@@ -79,6 +124,42 @@ def test_selected_george_settings_and_pcm_wav(tmp_path):
             [model_audio, np.zeros(12000, dtype="<i2"), model_audio]
         )
         np.testing.assert_array_equal(samples, expected)
+
+
+@pytest.mark.parametrize("text", [")", "\u200b"])
+def test_zero_token_paragraph_returns_fixed_silence_without_inference(tmp_path, text):
+    input_path = tmp_path / "input.txt"
+    output_path = tmp_path / "output.wav"
+    input_path.write_text(text, encoding="utf-8")
+    engine = ZeroRejectingKokoro("model", "voices", sample=np.ones(2, dtype=np.float32))
+    engine.tokenizer = SelectiveZeroTokenizer({text})
+
+    main(arguments(input_path, output_path, tmp_path), engine_factory=lambda *_: engine)
+
+    assert engine.calls == []
+    with wave.open(str(output_path), "rb") as wav:
+        assert wav.getnchannels() == 1
+        assert wav.getframerate() == 24000
+        assert wav.getsampwidth() == 2
+        assert wav.getnframes() == 2400
+        samples = np.frombuffer(wav.readframes(wav.getnframes()), dtype="<i2")
+        assert np.all(samples == 0)
+
+
+def test_zero_token_segment_is_omitted_without_a_join_gap(tmp_path):
+    input_path = tmp_path / "input.txt"
+    output_path = tmp_path / "output.wav"
+    input_path.write_text("First sentence. ). Last sentence.", encoding="utf-8")
+    engine = ZeroRejectingKokoro("model", "voices", sample=np.ones(4, dtype=np.float32) * 0.1)
+    engine.tokenizer = SelectiveZeroTokenizer({")."})
+
+    main(arguments(input_path, output_path, tmp_path), engine_factory=lambda *_: engine)
+
+    assert [text for text, _ in engine.calls] == ["First sentence.", "Last sentence."]
+    with wave.open(str(output_path), "rb") as wav:
+        assert wav.getnframes() == 8 + 12000
+        samples = np.frombuffer(wav.readframes(wav.getnframes()), dtype="<i2")
+        assert np.all(samples[4:12004] == 0)
 
 
 def test_unicode_ellipsis_creates_a_sentence_join(tmp_path):
@@ -357,3 +438,64 @@ def test_engine_exception_is_a_nonzero_command_failure(tmp_path):
     with pytest.raises(SystemExit) as failure:
         main(arguments(input_path, output_path, tmp_path), engine_factory=lambda *_: BrokenEngine())
     assert failure.value.code == 1
+
+
+def test_zero_token_article_paragraphs_complete_with_aligned_audio(
+    client, database, store, settings, tmp_path
+):
+    sign_in(client)
+    source_url = "https://example.test/zero-token-article"
+    response = client.post(
+        "/api/items/article",
+        json={"url": source_url},
+        headers={"Origin": ORIGIN},
+    )
+    assert response.status_code == 202
+    item_id = response.json()["id"]
+    expected_texts = [
+        "First playable paragraph.",
+        ")",
+        "\u200b",
+        "Last playable paragraph.",
+    ]
+    adapter = FakeArticle(
+        [
+            ArticleResult(
+                title="Zero-token article",
+                source_url=source_url,
+                text="\n".join(expected_texts),
+            )
+        ]
+    )
+    tts = ControlledKokoroTts(tmp_path)
+
+    Worker(settings, database, store, article_adapter=adapter, tts_client=tts).run_once()
+
+    detail = client.get(f"/api/items/{item_id}").json()
+    expected_paragraphs = [
+        {"id": f"p{index}", "text": text} for index, text in enumerate(expected_texts)
+    ]
+    assert detail["item"]["state"] == "ready"
+    assert detail["item"]["paragraph_count"] == len(expected_paragraphs)
+    assert detail["paragraphs"] == expected_paragraphs
+    assert tts.requests == expected_texts
+    assert [text for text, _ in tts.inference_calls] == [
+        "First playable paragraph.",
+        "Last playable paragraph.",
+    ]
+    version = detail["item"]["version"]
+    text = client.get(f"/api/items/{item_id}/versions/{version}/text").json()
+    timings = client.get(f"/api/items/{item_id}/versions/{version}/timings").json()["timings"]
+    assert text["paragraphs"] == expected_paragraphs
+    assert [position["id"] for position in timings] == [
+        paragraph["id"] for paragraph in expected_paragraphs
+    ]
+    previous_end = 0.0
+    for position in timings:
+        assert position["start"] == pytest.approx(previous_end, abs=0.000001)
+        assert position["end"] > position["start"]
+        previous_end = position["end"]
+    duration, codec = AudioAssembler(store).probe(store.path(f"versions/{version}/audio.mp3"))
+    assert codec == "mp3"
+    assert previous_end == pytest.approx(duration, abs=0.001)
+    assert client.get(f"/api/items/{item_id}/versions/{version}/audio").status_code == 200
