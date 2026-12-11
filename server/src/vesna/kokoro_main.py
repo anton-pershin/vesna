@@ -16,6 +16,7 @@ MAX_INPUT_CHARS = 4000
 MAX_SEGMENT_CHARS = 500
 MAX_NATIVE_BATCH_TOKENS = 510
 SAMPLE_RATE = 24000
+NON_SPEECH_FRAMES = SAMPLE_RATE // 10
 SENTENCE_END = re.compile(r"[.!?…]+[\"'”’]?\s+")
 SENTENCE_MARKS = frozenset(".!?…")
 CLAUSE_END = re.compile(r"[,;:—]\s*")
@@ -92,7 +93,7 @@ def synthesize(
     max_input_chars: int,
     engine_factory: Callable[[str, str], Any] | None = None,
 ) -> None:
-    """Load one model and stream bounded non-continuous segments into one WAV."""
+    """Load one model and stream speakable segments or fixed silence into one WAV."""
     text = input_path.read_text(encoding="utf-8")
     if not text.strip():
         raise ValueError("input text must not be empty")
@@ -102,11 +103,15 @@ def synthesize(
 
     factory = engine_factory if engine_factory is not None else Kokoro
     engine = factory(str(model_path), str(voices_path))
+    speakable_segments = []
     for segment in segments:
         phonemes = engine.tokenizer.phonemize(segment, "en-gb")
         tokens = engine.tokenizer.tokenize(phonemes, limit=None)
         if len(tokens) > MAX_NATIVE_BATCH_TOKENS:
             raise ValueError("a sentence segment exceeds the 510-token single-batch limit")
+        if len(tokens) == 0:
+            continue
+        speakable_segments.append(segment)
     total_frames = 0
     with sf.SoundFile(
         str(output_path),
@@ -116,7 +121,10 @@ def synthesize(
         subtype="PCM_16",
         format="WAV",
     ) as output:
-        for index, segment in enumerate(segments):
+        if not speakable_segments:
+            output.write(np.zeros(NON_SPEECH_FRAMES, dtype=np.float32))
+            total_frames = NON_SPEECH_FRAMES
+        for index, segment in enumerate(speakable_segments):
             samples, sample_rate = engine.create(
                 segment,
                 voice=voice,
@@ -137,7 +145,7 @@ def synthesize(
                 raise RuntimeError("Kokoro returned invalid audio")
             output.write(samples)
             total_frames += len(samples)
-            if index + 1 < len(segments):
+            if index + 1 < len(speakable_segments):
                 pause = _join_pause_seconds(segment, sentence_pause, clause_pause)
                 gap_frames = int(pause * SAMPLE_RATE)
                 output.write(np.zeros(gap_frames, dtype=samples.dtype))
