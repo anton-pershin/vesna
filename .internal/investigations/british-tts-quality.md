@@ -24,6 +24,8 @@ Spec 15 defines the implementation. The initial revision used 150-character stre
 
 The [next user review](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7301845154) accepted mid-sentence continuity and removed question/exclamation tonal quality from scope. It reported sentence-onset clipping. A 100 ms lead-in was tested but the [user heard no difference](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7303509467), so it was removed. The active candidate instead uses `continuous=False` with `trim=True` per complete sentence/clause segment. The [user accepted that onset](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7309176834) and requested longer sentence gaps. The current revision adds explicit 0.50-second sentence joins and 0.10-second clause joins with no trailing join gap. The [user accepted the resulting version](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7316388568).
 
+Issue #18 exposes a separate deterministic limit in that accepted revision: a 135-character notation-heavy segment produces 696 tokens and is rejected by E28's preflight. Spec 18 retains one-native-batch safety but replaces that token-only rejection with recursive clause, whitespace, and code-point splitting. Previously accepted segments remain unchanged. Token-only whitespace and code-point splits receive no added digital gap so the fix does not introduce an avoidable mid-sentence pause.
+
 ### Contexts
 
 | ID | Solution implementation | Validation setup | Runtime and environment | Baseline |
@@ -41,6 +43,7 @@ The [next user review](https://github.com/anton-pershin/vesna/pull/16#issuecomme
 | C11 | C10 plus 100 ms digital-silence lead-in per segment | Exact `Then we go home.` onset, refreshed matched samples and boundaries, full article | Same as C7 | C10 |
 | C12 | Non-continuous `trim=True` per sentence/clause segment; no synthetic lead-in | Exact onset, matched samples, normal and unpunctuated boundaries, full article | Same as C7 | C11 |
 | C13 | C12 plus explicit 0.50-second sentence joins and 0.10-second clause joins | Exact join PCM tests, previous/new gap samples, refreshed boundaries, full article | Same as C7 | C12 |
+| C14 | Spec 18 token-safe recursive segmentation | Public clause, spaced, and unbroken numeric/notation fixtures; pinned tokenizer audit before implementation | Python 3.12.13; locked Kokoro 0.6.1; same hardware as C1 | C13 |
 
 ### Current understanding
 
@@ -59,6 +62,7 @@ The [next user review](https://github.com/anton-pershin/vesna/pull/16#issuecomme
 - Packing sentences into 500-character continuous segments reached 1,114,440 KiB on the reported paragraph and was rejected. One continuous call per sentence avoided that growth in the measured samples.
 - The final no-packing command passes the normal boundary in 237.19 seconds at 684,980 KiB (701,419,520 bytes), and a 495-character unpunctuated sentence in 34.09 seconds at 901,932 KiB (923,578,368 bytes). An over-500-character sentence without a boundary fails before model loading.
 - The 100 ms lead-in technically moved first activity to 0.100 seconds but failed user listening and was removed. The non-continuous production candidate has first active audio at 0.030 seconds and reference `/ð/` timing at 0.0867 seconds. The current C13 sequential boundaries pass at 254.43 seconds and 684,456 KiB (700,882,944 bytes) for normal text, and 25.77 seconds and 948,100 KiB (970,854,400 bytes) for the 395-character, 421-token unpunctuated sample. The 531-token sample is rejected before inference. Earlier C12 measurements remain historical experiment records, not current boundaries.
+- A pinned-tokenizer audit selected compact public issue #18 fixtures: 54 spaced digits produce 554 tokens, 59 clause-separated digits produce 559 tokens, and 55 unbroken digits/plus signs produce 584 tokens. These are deterministic token-count reproductions, not yet synthesis or resource passes.
 
 #### Tentative or unresolved
 
@@ -106,6 +110,7 @@ The [next user review](https://github.com/anton-pershin/vesna/pull/16#issuecomme
 | E33 | Preserve accepted onset and correct gap review coverage | C13 | Exact accepted WAV retained as `audio/onset-accepted-then.wav` with SHA-256 `d1d41ec2…`; regenerated current onset is separate. Ellipsis joins and exact clause PCM were added after focused review. | Do not transfer sample-specific acceptance to regenerated audio. Initial review no-pass items resolved. |
 | E34 | Close follow-up gap review findings | C13 | Current understanding now reports C13 boundaries of 254.43 seconds/700,882,944 bytes and 25.77 seconds/970,854,400 bytes. Direct unquoted, straight-quote, and curly-quote Unicode ellipsis joins pass; 234 Python tests pass. | Follow-up no-pass and advisory items resolved. Obtain CI on the new exact head. |
 | E35 | Record user acceptance of sentence gaps | C13 | [User acceptance](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7316388568): "This version is great! Accepted!" | Mark overall prosody review and all three listening states pass. Retain the accepted audio and exact technical evidence; no further listening experiment is required. |
+| E36 | Reproduce issue #18 with compact public fixtures | C14 | Pinned tokenizer counts: spaced 54 chars/554 tokens; clauses 59 chars/559 tokens; unbroken 55 chars/584 tokens | Use these inputs for deterministic and real selected-engine regression coverage. Preserve the E28 one-native-batch check but split instead of reject. |
 
 ### Next candidates
 
@@ -114,8 +119,11 @@ The [next user review](https://github.com/anton-pershin/vesna/pull/16#issuecomme
 - [x] Run all deterministic and syntax checks and record the evidence.
 - [x] Replace ordinary-space chunks with bounded continuous sentence/clause synthesis and repeat resource boundaries.
 - [x] Obtain the user's listening decision on the 0.50-second sentence gaps. The user accepted this version on 2026-12-01.
+- [ ] Implement spec 18 token-safe segmentation and run deterministic regressions.
+- [ ] Measure the public notation fixtures and real preparation/resource boundaries on the selected engine.
 
 ### Linked specs
 
 - Spec 03, FR8 and AC4: existing voice-evaluation and real local TTS procedure. This investigation does not revise that spec.
 - [Spec 15, British Kokoro voice](../specs/15-british-kokoro-voice-kiss-spec.md): implements the selected George configuration and bounded deployment profile.
+- [Spec 18, Kokoro token-safe segmentation](../specs/18-kokoro-token-safe-segmentation-kiss-spec.md): preserves spec 15's native-batch and accepted prosody constraints while splitting notation-heavy token overflow.
