@@ -1,0 +1,89 @@
+{
+  "status": "pass",
+  "implementation_commit": "1e32eb43b741113531364959208706dcdcbe3811",
+  "voice_identity": "kokoro-en-gb-george-sentence-500-trim-gap500-beb0d184",
+  "token_limit": 510,
+  "fixtures": {
+    "notation-clauses": {
+      "status": "pass",
+      "input_path": "notation-clauses.txt",
+      "input_sha256": "8080d82baf7e060956efdf6e4632259382527bf0f96747425c440c9cf509857d",
+      "input_characters": 59,
+      "original_segments": 1,
+      "original_tokens": [
+        559
+      ],
+      "final_segments": 2,
+      "final_segment_tokens": [
+        223,
+        335
+      ],
+      "final_segment_characters": [
+        23,
+        35
+      ],
+      "join_frames": [
+        2400
+      ],
+      "join_pcm_exact": true,
+      "no_trailing_join_gap": true,
+      "non_whitespace_text_equal": true,
+      "engine_settings_exact": true,
+      "all_segments_one_native_batch": true
+    },
+    "notation-spaced": {
+      "status": "pass",
+      "input_path": "notation-spaced.txt",
+      "input_sha256": "309cafe464a484171c6349cab322dbcfcf1e4bf326d20ce81cfb22ef64db9e1c",
+      "input_characters": 54,
+      "original_segments": 1,
+      "original_tokens": [
+        554
+      ],
+      "final_segments": 2,
+      "final_segment_tokens": [
+        332,
+        221
+      ],
+      "final_segment_characters": [
+        32,
+        21
+      ],
+      "join_frames": [
+        0
+      ],
+      "join_pcm_exact": true,
+      "no_trailing_join_gap": true,
+      "non_whitespace_text_equal": true,
+      "engine_settings_exact": true,
+      "all_segments_one_native_batch": true
+    },
+    "notation-unbroken": {
+      "status": "pass",
+      "input_path": "notation-unbroken.txt",
+      "input_sha256": "60696ede2b2fa8b8af6c0b441326061e8ae1f157e543fac7a306030bc605e6bf",
+      "input_characters": 55,
+      "original_segments": 1,
+      "original_tokens": [
+        584
+      ],
+      "final_segments": 2,
+      "final_segment_tokens": [
+        278,
+        286
+      ],
+      "final_segment_characters": [
+        27,
+        28
+      ],
+      "join_frames": [
+        0
+      ],
+      "join_pcm_exact": true,
+      "no_trailing_join_gap": true,
+      "non_whitespace_text_equal": true,
+      "engine_settings_exact": true,
+      "all_segments_one_native_batch": true
+    }
+  }
+}

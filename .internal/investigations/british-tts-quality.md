@@ -62,7 +62,9 @@ Issue #18 exposes a separate deterministic limit in that accepted revision: a 13
 - Packing sentences into 500-character continuous segments reached 1,114,440 KiB on the reported paragraph and was rejected. One continuous call per sentence avoided that growth in the measured samples.
 - The final no-packing command passes the normal boundary in 237.19 seconds at 684,980 KiB (701,419,520 bytes), and a 495-character unpunctuated sentence in 34.09 seconds at 901,932 KiB (923,578,368 bytes). An over-500-character sentence without a boundary fails before model loading.
 - The 100 ms lead-in technically moved first activity to 0.100 seconds but failed user listening and was removed. The non-continuous production candidate has first active audio at 0.030 seconds and reference `/ð/` timing at 0.0867 seconds. The current C13 sequential boundaries pass at 254.43 seconds and 684,456 KiB (700,882,944 bytes) for normal text, and 25.77 seconds and 948,100 KiB (970,854,400 bytes) for the 395-character, 421-token unpunctuated sample. The 531-token sample is rejected before inference. Earlier C12 measurements remain historical experiment records, not current boundaries.
-- A pinned-tokenizer audit selected compact public issue #18 fixtures: 54 spaced digits produce 554 tokens, 59 clause-separated digits produce 559 tokens, and 55 unbroken digits/plus signs produce 584 tokens. These are deterministic token-count reproductions, not yet synthesis or resource passes.
+- A pinned-tokenizer audit selected compact public issue #18 fixtures: 54 spaced digits produce 554 tokens, 59 clause-separated digits produce 559 tokens, and 55 unbroken digits/plus signs produce 584 tokens. The implemented recursive planner produces two safe pieces for each fixture, with maxima of 332, 335, and 286 tokens respectively.
+- Real C14 synthesis passes exact PCM joins and all resource limits. The three notation runs take 26.58–30.17 seconds and use 912,056,320–926,449,664 bytes peak RSS. The normal boundary remains 50 unchanged segments with maximum 100 tokens; the 395-synthesized-character unpunctuated boundary remains one unchanged 421-token segment. Its repeated peak RSS is 967,917,568 bytes, leaving 32,082,432 bytes below decimal 1 GB. Detailed evidence is in `../../evidence/kokoro-token-segmentation/`.
+- The real four-paragraph loopback preparation preserves four ordered paragraph/timing entries and completes MP3 decoding. A controlled retry reuses the completed ordinary paragraph and requests only the three notation paragraphs. The complete check peaks at 931,909,632 bytes and stops its controlled listener.
 
 #### Tentative or unresolved
 
@@ -111,6 +113,9 @@ Issue #18 exposes a separate deterministic limit in that accepted revision: a 13
 | E34 | Close follow-up gap review findings | C13 | Current understanding now reports C13 boundaries of 254.43 seconds/700,882,944 bytes and 25.77 seconds/970,854,400 bytes. Direct unquoted, straight-quote, and curly-quote Unicode ellipsis joins pass; 234 Python tests pass. | Follow-up no-pass and advisory items resolved. Obtain CI on the new exact head. |
 | E35 | Record user acceptance of sentence gaps | C13 | [User acceptance](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7316388568): "This version is great! Accepted!" | Mark overall prosody review and all three listening states pass. Retain the accepted audio and exact technical evidence; no further listening experiment is required. |
 | E36 | Reproduce issue #18 with compact public fixtures | C14 | Pinned tokenizer counts: spaced 54 chars/554 tokens; clauses 59 chars/559 tokens; unbroken 55 chars/584 tokens | Use these inputs for deterministic and real selected-engine regression coverage. Preserve the E28 one-native-batch check but split instead of reject. |
+| E37 | Verify token-safe synthesis and resource margins | C14 | `../../evidence/kokoro-token-segmentation/direct-audit.json` and `resource-results.json`: all three fixtures split into two measured native batches; exact clause/zero token-only joins pass; every notation and repeated boundary run meets time, WAV, and RSS limits | Select the recursive middle-split design. Retain no-gap token-only joins and the existing voice identity because bounded inputs keep identical model segments. |
+| E38 | Verify real preparation alignment and retry reuse | C14 | `../../evidence/kokoro-token-segmentation/live-preparation.json`: four paragraphs/four timings, matching version hashes, complete MP3 decode, controlled failure before paragraph 1, retry reuses paragraph 0 and generates paragraphs 1–3 | Keep the existing worker/API/assembly contracts unchanged. No external dependency or schema change is needed. |
+| E39 | Run issue #18 deterministic compatibility checks | C14 | `../../evidence/kokoro-token-segmentation/automated-python.txt` and `automated-javascript.txt`: 245 Python tests and 200 JavaScript tests pass; syntax/deployment checks pass | Retain the implementation for draft review. Hosted CI remains a separate exact-head check. |
 
 ### Next candidates
 
@@ -119,8 +124,8 @@ Issue #18 exposes a separate deterministic limit in that accepted revision: a 13
 - [x] Run all deterministic and syntax checks and record the evidence.
 - [x] Replace ordinary-space chunks with bounded continuous sentence/clause synthesis and repeat resource boundaries.
 - [x] Obtain the user's listening decision on the 0.50-second sentence gaps. The user accepted this version on 2026-12-01.
-- [ ] Implement spec 18 token-safe segmentation and run deterministic regressions.
-- [ ] Measure the public notation fixtures and real preparation/resource boundaries on the selected engine.
+- [x] Implement spec 18 token-safe segmentation and run deterministic regressions.
+- [x] Measure the public notation fixtures and real preparation/resource boundaries on the selected engine.
 
 ### Linked specs
 
