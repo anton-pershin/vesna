@@ -26,6 +26,7 @@ def test_public_fixtures_are_split_into_measured_native_batches():
     assert audit["status"] == "pass"
     assert audit["implementation_commit"] == IMPLEMENTATION
     assert audit["token_limit"] == 510
+    assert audit["command_execution"].startswith("actual vesna-kokoro console script")
     expected = {
         "notation-clauses": (59, 559, [223, 335], [2400]),
         "notation-spaced": (54, 554, [332, 221], [0]),
@@ -46,6 +47,10 @@ def test_public_fixtures_are_split_into_measured_native_batches():
         assert item["join_frames"] == joins
         assert item["join_pcm_exact"] is True
         assert item["no_trailing_join_gap"] is True
+        assert item["output_frames"] > 0
+        assert len(item["output_sha256"]) == 64
+        assert item["direct_console_script"] == "vesna-kokoro"
+        assert item["normalized_text_equal"] is True
         assert item["non_whitespace_text_equal"] is True
         assert item["engine_settings_exact"] is True
         assert item["all_segments_one_native_batch"] is True

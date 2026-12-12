@@ -1,17 +1,20 @@
-"""Audit issue #18 token plans and exact PCM joins with the real Kokoro engine."""
+"""Audit the actual vesna-kokoro console output with an instrumented engine."""
 
 from __future__ import annotations
 
 import hashlib
 import json
 from pathlib import Path
+import runpy
 import subprocess
 import sys
+from unittest.mock import patch
 
 from kokoro_onnx import Kokoro
 import numpy as np
 import soundfile as sf
 
+import vesna.kokoro_main as kokoro_command
 from vesna.kokoro_main import (
     MAX_NATIVE_BATCH_TOKENS,
     SAMPLE_RATE,
@@ -19,7 +22,6 @@ from vesna.kokoro_main import (
     _segments,
     _token_count,
     _token_safe_segments,
-    synthesize,
 )
 
 VOICE_ID = "kokoro-en-gb-george-sentence-500-trim-gap500-beb0d184"
@@ -44,12 +46,24 @@ def sha256(path: Path) -> str:
 
 
 def main() -> None:
-    if len(sys.argv) != 4:
-        raise SystemExit("usage: direct_command_check.py MODEL_DIR RUNTIME_DIR OUTPUT_JSON")
+    if len(sys.argv) not in {4, 5}:
+        raise SystemExit(
+            "usage: direct_command_check.py MODEL_DIR RUNTIME_DIR OUTPUT_JSON "
+            "[IMPLEMENTATION_COMMIT]"
+        )
     root = Path(__file__).parents[2].resolve()
     model_dir = Path(sys.argv[1]).resolve()
     runtime = Path(sys.argv[2]).resolve()
     output_path = Path(sys.argv[3]).resolve()
+    implementation_commit = (
+        sys.argv[4]
+        if len(sys.argv) == 5
+        else subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=root, text=True
+        ).strip()
+    )
+    console = Path(sys.executable).with_name("vesna-kokoro")
+    assert console.is_file()
     runtime.mkdir(parents=True, exist_ok=True)
     evidence = Path(__file__).parent
     results = {}
@@ -64,18 +78,27 @@ def main() -> None:
             recorder = RecordingKokoro(model, voices)
             return recorder
 
-        synthesize(
-            input_path=input_path,
-            output_path=output,
-            model_path=model_dir / "kokoro-v1.0.onnx",
-            voices_path=model_dir / "voices-v1.0.bin",
-            voice="bm_george",
-            speed=1.0,
-            sentence_pause=0.5,
-            clause_pause=0.1,
-            max_input_chars=4000,
-            engine_factory=factory,
-        )
+        argv = [
+            str(console),
+            "--model", str(model_dir / "kokoro-v1.0.onnx"),
+            "--voices", str(model_dir / "voices-v1.0.bin"),
+            "--voice", "bm_george",
+            "--input", str(input_path),
+            "--output", str(output),
+            "--speed", "1.0",
+            "--sentence-pause", "0.5",
+            "--clause-pause", "0.1",
+            "--max-input-chars", "4000",
+        ]
+        # Execute the actual console script. Only the engine constructor is
+        # replaced so the exact command output can be audited in this process.
+        with patch.object(sys, "argv", argv), patch.object(
+            kokoro_command, "Kokoro", factory
+        ):
+            try:
+                runpy.run_path(str(console), run_name="__main__")
+            except SystemExit as exit_status:
+                assert exit_status.code in {None, 0}
         assert recorder is not None
         initial = _segments(text)
         original_tokens = [_token_count(recorder, segment) for segment in initial]
@@ -103,7 +126,10 @@ def main() -> None:
             }
         final_tokens = [_token_count(recorder, segment.text) for segment in planned]
         assert max(final_tokens) <= MAX_NATIVE_BATCH_TOKENS
-        assert "".join("".join(segment.text for segment in planned).split()) == "".join(text.split())
+        normalized_text_equal = "".join(
+            "".join(segment.text for segment in planned).split()
+        ) == "".join(text.split())
+        assert normalized_text_equal
 
         pcm, sample_rate = sf.read(output, dtype="int16", always_2d=False)
         assert sample_rate == SAMPLE_RATE and pcm.ndim == 1
@@ -131,15 +157,18 @@ def main() -> None:
             "join_frames": checked_gaps,
             "join_pcm_exact": True,
             "no_trailing_join_gap": True,
+            "output_sha256": sha256(output),
+            "output_frames": len(pcm),
+            "direct_console_script": "vesna-kokoro",
+            "normalized_text_equal": True,
             "non_whitespace_text_equal": True,
             "engine_settings_exact": True,
             "all_segments_one_native_batch": True,
         }
     result = {
         "status": "pass",
-        "implementation_commit": subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], cwd=root, text=True
-        ).strip(),
+        "implementation_commit": implementation_commit,
+        "command_execution": "actual vesna-kokoro console script through runpy; only Kokoro constructor instrumented",
         "voice_identity": VOICE_ID,
         "token_limit": MAX_NATIVE_BATCH_TOKENS,
         "fixtures": results,

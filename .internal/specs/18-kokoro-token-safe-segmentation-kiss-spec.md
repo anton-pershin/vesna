@@ -75,7 +75,7 @@ Run the complete deterministic Python and JavaScript suites and syntax/deploymen
 
 **T4. Real token audit and notation synthesis**
 
-With pinned Kokoro v1.0 and `bm_george`, run the direct `vesna-kokoro` command on the public clause, spaced, and unbroken fixtures. Use the 54-character/554-token spaced fixture as the minimal public equivalent of the reported failure. Record original and final segment counts and token maxima. Require every model segment to fit 510 tokens, normalized text equality, correct joins, non-empty finite mono 24,000 Hz PCM-16 WAV, and no trailing join gap. Include at least one fixture with no spaces or clause punctuation. Cover R1–R3 and B2–B5.
+With pinned Kokoro v1.0 and `bm_george`, run the direct `vesna-kokoro` command on the public clause, spaced, and unbroken fixtures. Use the 54-character/554-token spaced fixture as the minimal public equivalent of the reported failure. Record original and final segment counts and token maxima. Require every model segment to fit 510 tokens, normalized text equality, correct joins, non-empty finite mono 24,000 Hz PCM-16 WAV, and no trailing join gap. Record the SHA-256 and frame count of the exact direct-command output used for the PCM join audit; a separate internal `synthesize()` call is not a substitute. Include at least one fixture with no spaces or clause punctuation. Cover R1–R3 and B2–B5.
 
 **T5. Real preparation and timing alignment**
 

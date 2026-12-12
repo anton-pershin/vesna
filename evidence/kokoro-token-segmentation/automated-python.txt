@@ -8,7 +8,7 @@ rootdir: /home/tony/reps/github/anton-pershin/gerry-please/.gerry-stage3/worktre
 configfile: pyproject.toml
 plugins: logfire-sdk-5.5.0, anyio-4.16.0, asyncio-1.4.1.post1, platformdirs-4.14.5
 asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
-collected 245 items
+collected 246 items
 
 server/tests/test_application_live_checks.py ..                          [  0%]
 server/tests/test_audio.py ..........                                    [  4%]
@@ -20,8 +20,8 @@ server/tests/test_config.py ........                                     [ 32%]
 server/tests/test_deletion.py ..............                             [ 38%]
 server/tests/test_deletion_races.py ......                               [ 40%]
 server/tests/test_e2e.py ..                                              [ 41%]
-server/tests/test_inputs_api.py .................................        [ 55%]
-server/tests/test_kokoro_main.py ...................................     [ 69%]
+server/tests/test_inputs_api.py .................................        [ 54%]
+server/tests/test_kokoro_main.py ....................................    [ 69%]
 server/tests/test_kokoro_token_evidence.py .....                         [ 71%]
 server/tests/test_live_config.py ......                                  [ 73%]
 server/tests/test_offline_manifest.py .......                            [ 76%]
@@ -32,4 +32,4 @@ server/tests/test_source_live_checks.py ..                               [ 85%]
 server/tests/test_tts.py ..................                              [ 93%]
 server/tests/test_worker.py .................                            [100%]
 
-============================= 245 passed in 41.90s =============================
+============================= 246 passed in 33.45s =============================

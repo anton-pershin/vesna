@@ -1,6 +1,7 @@
 {
   "status": "pass",
   "implementation_commit": "1e32eb43b741113531364959208706dcdcbe3811",
+  "command_execution": "actual vesna-kokoro console script through runpy; only Kokoro constructor instrumented",
   "voice_identity": "kokoro-en-gb-george-sentence-500-trim-gap500-beb0d184",
   "token_limit": 510,
   "fixtures": {
@@ -27,6 +28,10 @@
       ],
       "join_pcm_exact": true,
       "no_trailing_join_gap": true,
+      "output_sha256": "7eb855c26d06472a8bb3b677df7fc1d71114167f64982f02601bf352267a0f37",
+      "output_frames": 825872,
+      "direct_console_script": "vesna-kokoro",
+      "normalized_text_equal": true,
       "non_whitespace_text_equal": true,
       "engine_settings_exact": true,
       "all_segments_one_native_batch": true
@@ -54,6 +59,10 @@
       ],
       "join_pcm_exact": true,
       "no_trailing_join_gap": true,
+      "output_sha256": "1c8cf5d8961fb510e7b4cf78c45116917d6b415fb9af4f03b96d62d121d01bae",
+      "output_frames": 824832,
+      "direct_console_script": "vesna-kokoro",
+      "normalized_text_equal": true,
       "non_whitespace_text_equal": true,
       "engine_settings_exact": true,
       "all_segments_one_native_batch": true
@@ -81,6 +90,10 @@
       ],
       "join_pcm_exact": true,
       "no_trailing_join_gap": true,
+      "output_sha256": "49230c69ace77e3fbbd57a8f6f37e590c5126a7bf3deeecd0acd7ccd58fbe7fa",
+      "output_frames": 839168,
+      "direct_console_script": "vesna-kokoro",
+      "normalized_text_equal": true,
       "non_whitespace_text_equal": true,
       "engine_settings_exact": true,
       "all_segments_one_native_batch": true

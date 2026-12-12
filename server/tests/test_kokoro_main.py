@@ -8,6 +8,7 @@ import wave
 import numpy as np
 import pytest
 
+import vesna.kokoro_main as kokoro_module
 from vesna.kokoro_main import MAX_INPUT_CHARS, MAX_SEGMENT_CHARS, _join_pause_seconds, main
 
 
@@ -181,7 +182,9 @@ def test_unbroken_segment_at_limit_is_accepted(tmp_path):
     assert len(engine.calls[0][0]) == MAX_SEGMENT_CHARS
 
 
-def test_later_token_overflow_is_fully_planned_before_any_inference(tmp_path):
+def test_later_token_overflow_is_fully_planned_before_output_and_inference(
+    tmp_path, monkeypatch
+):
     input_path = tmp_path / "input.txt"
     output_path = tmp_path / "output.wav"
     input_path.write_text("First okay. 123456.", encoding="utf-8")
@@ -194,13 +197,21 @@ def test_later_token_overflow_is_fully_planned_before_any_inference(tmp_path):
 
     engine = RecordingKokoro("model", "voices", sample=np.ones(2, dtype=np.float32))
     engine.tokenizer = ExpandingNumericTokenizer(events=events)
+    real_sound_file = kokoro_module.sf.SoundFile
 
+    def recording_sound_file(path, *args, **kwargs):
+        events.append(("output", str(path)))
+        return real_sound_file(path, *args, **kwargs)
+
+    monkeypatch.setattr(kokoro_module.sf, "SoundFile", recording_sound_file)
     main(arguments(input_path, output_path, tmp_path), engine_factory=lambda *_: engine)
 
     assert [text for text, _ in engine.calls] == ["First okay.", "123", "456."]
     first_inference = next(index for index, (kind, _) in enumerate(events) if kind == "create")
-    assert events
-    assert all(kind == "phonemize" for kind, _ in events[:first_inference])
+    first_output = next(index for index, (kind, _) in enumerate(events) if kind == "output")
+    assert events[first_output][1] == str(output_path)
+    assert all(kind == "phonemize" for kind, _ in events[:first_output])
+    assert first_output < first_inference
     assert output_path.is_file()
 
 
@@ -211,8 +222,15 @@ def test_later_token_overflow_is_fully_planned_before_any_inference(tmp_path):
         ("123 123", ["123", "123"], [0]),
         ("123456", ["123", "456"], [0]),
         ("12é3456", ["12é", "3456"], [0]),
+        ("12+3456", ["12+", "3456"], [0]),
     ],
-    ids=["clause-before-space", "space", "code-point", "unicode-code-point"],
+    ids=[
+        "clause-before-space",
+        "space",
+        "code-point",
+        "unicode-code-point",
+        "symbol-code-point",
+    ],
 )
 def test_token_overflow_uses_bounded_ordered_splits_and_joins(
     tmp_path, text, expected, gap_frames

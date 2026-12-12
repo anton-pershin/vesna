@@ -10,7 +10,7 @@ No private article text, item/version identifier, password, password hash, cooki
 
 ## Real token and PCM audit
 
-`direct-audit.json` records pinned-tokenizer counts and exact PCM join checks through the real engine and Vesna command implementation.
+`direct-audit.json` records pinned-tokenizer counts and exact PCM join checks on the actual `vesna-kokoro` console-script output. The audit executes that script through `runpy` and replaces only the Kokoro engine constructor with a recording wrapper. Command parsing, token planning, inference, and WAV writing remain the real command path. Each audited output has its own SHA-256 and frame count.
 
 | Public fixture | Characters | Original tokens | Final piece tokens | Join frames | Result |
 |---|---:|---:|---|---:|---|
@@ -18,7 +18,7 @@ No private article text, item/version identifier, password, password hash, cooki
 | `notation-spaced.txt` | 54 | 554 | 332, 221 | 0 | Pass |
 | `notation-unbroken.txt` | 55 | 584 | 278, 286 | 0 | Pass |
 
-The audit confirms non-whitespace text equality, exact engine settings, one native batch per final piece, exact join positions, and no trailing join gap. The three direct WAVs are retained under `audio/`; their hashes and formats are in `resource-results.json`.
+The audit confirms normalized text equality, exact engine settings, one native batch per final piece, exact join positions, and no trailing join gap. Text normalization removes whitespace from the source and concatenated pieces because a forced split can occur between words or inside an unbroken token; the ordered non-whitespace sequence must be identical. The three direct WAVs are retained under `audio/`; their hashes and formats are in `resource-results.json`.
 
 `boundary-token-audit.json` confirms that the existing normal and unpunctuated boundaries keep their original model segments:
 
