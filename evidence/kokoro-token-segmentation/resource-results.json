@@ -1,6 +1,6 @@
 {
   "status": "pass",
-  "implementation_commit": "1e32eb43b741113531364959208706dcdcbe3811",
+  "implementation_commit": "989d4334175af33fc992630aa7a8c036924dfe54",
   "engine": "vesna-kokoro; kokoro-onnx==0.6.1; onnxruntime==1.31.1; numpy==2.5.5; soundfile==0.13.1",
   "voice_identity": "kokoro-en-gb-george-sentence-500-trim-gap500-beb0d184",
   "model_sha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
@@ -17,14 +17,14 @@
       "input_path": "evidence/kokoro-token-segmentation/notation-clauses.txt",
       "input_sha256": "8080d82baf7e060956efdf6e4632259382527bf0f96747425c440c9cf509857d",
       "input_characters": 59,
-      "wall_seconds": 26.58,
+      "wall_seconds": 15.36,
       "audio_seconds": 34.411333,
-      "wall_per_audio": 0.7724,
+      "wall_per_audio": 0.4464,
       "wav_bytes": 1651788,
-      "peak_rss_kib": 904736,
-      "peak_rss_bytes": 926449664,
-      "margin_to_1gb_bytes": 73550336,
-      "output_sha256": "55b284d3382bb22e581a9733df23c540629e44e42bb6cce3b80c6aa74c36687c",
+      "peak_rss_kib": 923692,
+      "peak_rss_bytes": 945860608,
+      "margin_to_1gb_bytes": 54139392,
+      "output_sha256": "42305758d7c5b306513be84b61b160bf727bb9bc475c055710d018007069dd2d",
       "retained_audio_path": "audio/notation-clauses.wav",
       "format": {
         "streams": [
@@ -82,20 +82,21 @@
       },
       "memory_pass": true,
       "time_pass": true,
-      "wav_size_pass": true
+      "wav_size_pass": true,
+      "synthesized_characters": 59
     },
     "notation-spaced": {
       "input_path": "evidence/kokoro-token-segmentation/notation-spaced.txt",
       "input_sha256": "309cafe464a484171c6349cab322dbcfcf1e4bf326d20ce81cfb22ef64db9e1c",
       "input_characters": 54,
-      "wall_seconds": 29.83,
+      "wall_seconds": 18.05,
       "audio_seconds": 34.368,
-      "wall_per_audio": 0.868,
+      "wall_per_audio": 0.5252,
       "wav_bytes": 1649708,
-      "peak_rss_kib": 903280,
-      "peak_rss_bytes": 924958720,
-      "margin_to_1gb_bytes": 75041280,
-      "output_sha256": "46e2594fc5a7fd0c50ac8a759a4fcc8d1eed931bb10e41362e5dc25b29be4b20",
+      "peak_rss_kib": 931916,
+      "peak_rss_bytes": 954281984,
+      "margin_to_1gb_bytes": 45718016,
+      "output_sha256": "ffb89f44732eafd9068a5de11e2b03d5b6eb8e016d802abbf8686edc8950e307",
       "retained_audio_path": "audio/notation-spaced.wav",
       "format": {
         "streams": [
@@ -153,20 +154,21 @@
       },
       "memory_pass": true,
       "time_pass": true,
-      "wav_size_pass": true
+      "wav_size_pass": true,
+      "synthesized_characters": 54
     },
     "notation-unbroken": {
       "input_path": "evidence/kokoro-token-segmentation/notation-unbroken.txt",
       "input_sha256": "60696ede2b2fa8b8af6c0b441326061e8ae1f157e543fac7a306030bc605e6bf",
       "input_characters": 55,
-      "wall_seconds": 30.17,
+      "wall_seconds": 18.43,
       "audio_seconds": 34.965333,
-      "wall_per_audio": 0.8629,
+      "wall_per_audio": 0.5271,
       "wav_bytes": 1678380,
-      "peak_rss_kib": 890680,
-      "peak_rss_bytes": 912056320,
-      "margin_to_1gb_bytes": 87943680,
-      "output_sha256": "a3c83e210b6146a058b1b51e39d2d26bdbd64554a47a2df0e0535a86479386ee",
+      "peak_rss_kib": 917956,
+      "peak_rss_bytes": 939986944,
+      "margin_to_1gb_bytes": 60013056,
+      "output_sha256": "56d57ad2d9e6639077372fd7c8fc84b85556e761e9f97306730d6fcc1a13b849",
       "retained_audio_path": "audio/notation-unbroken.wav",
       "format": {
         "streams": [
@@ -224,20 +226,21 @@
       },
       "memory_pass": true,
       "time_pass": true,
-      "wav_size_pass": true
+      "wav_size_pass": true,
+      "synthesized_characters": 55
     },
     "normal-boundary": {
       "input_path": "evidence/british-tts-voice/boundary-text.txt",
       "input_sha256": "9f774fb05a923772cd49141c9f2775cbd4b9674ba31aad11c22b700c1092e69a",
       "input_characters": 3999,
-      "wall_seconds": 182.83,
-      "audio_seconds": 287.028,
-      "wall_per_audio": 0.637,
-      "wav_bytes": 13777388,
-      "peak_rss_kib": 680372,
-      "peak_rss_bytes": 696700928,
-      "margin_to_1gb_bytes": 303299072,
-      "output_sha256": "2deacb3db4553c0f73be1f91a740cea72d4375726c3d78a9671be9caeeff9167",
+      "wall_seconds": 131.81,
+      "audio_seconds": 287.049333,
+      "wall_per_audio": 0.4592,
+      "wav_bytes": 13778412,
+      "peak_rss_kib": 684464,
+      "peak_rss_bytes": 700891136,
+      "margin_to_1gb_bytes": 299108864,
+      "output_sha256": "358a19ce11da51a6a4d53f6539716f35d6a20b4e175ba43fec8d8c95805b1029",
       "retained_audio_path": null,
       "format": {
         "streams": [
@@ -256,8 +259,8 @@
             "r_frame_rate": "0/0",
             "avg_frame_rate": "0/0",
             "time_base": "1/24000",
-            "duration_ts": 6888672,
-            "duration": "287.028000",
+            "duration_ts": 6889184,
+            "duration": "287.049333",
             "bit_rate": "384000",
             "disposition": {
               "default": 0,
@@ -287,8 +290,8 @@
           "nb_programs": 0,
           "format_name": "wav",
           "format_long_name": "WAV / WAVE (Waveform Audio)",
-          "duration": "287.028000",
-          "size": "13777388",
+          "duration": "287.049333",
+          "size": "13778412",
           "bit_rate": "384001",
           "probe_score": 99
         }
@@ -303,14 +306,14 @@
       "input_path": "evidence/british-tts-voice/boundary-unpunctuated-text.txt",
       "input_sha256": "d5508ea96191f08987224ccc558d39ce642171f703d35eab8076ad8c35a9ec41",
       "input_characters": 396,
-      "wall_seconds": 22.68,
+      "wall_seconds": 13.57,
       "audio_seconds": 25.322667,
-      "wall_per_audio": 0.8956,
+      "wall_per_audio": 0.5359,
       "wav_bytes": 1215532,
-      "peak_rss_kib": 945232,
-      "peak_rss_bytes": 967917568,
-      "margin_to_1gb_bytes": 32082432,
-      "output_sha256": "0b167f6fb025a1f74932cb717b0022cfec7a1af1043b37e7dddda74ac6c1db9c",
+      "peak_rss_kib": 940656,
+      "peak_rss_bytes": 963231744,
+      "margin_to_1gb_bytes": 36768256,
+      "output_sha256": "23ac1375047916ef881f46f00db2c8391419cbcb6d6427ec0848ddd07fedb1ed",
       "retained_audio_path": null,
       "format": {
         "streams": [
@@ -375,10 +378,10 @@
   },
   "live_preparation": {
     "result_path": "live-preparation.json",
-    "wall_seconds": 100.94,
-    "peak_rss_kib": 910068,
-    "peak_rss_bytes": 931909632,
-    "margin_to_1gb_bytes": 68090368,
+    "wall_seconds": 65.85,
+    "peak_rss_kib": 929248,
+    "peak_rss_bytes": 951549952,
+    "margin_to_1gb_bytes": 48450048,
     "memory_pass": true
   }
 }

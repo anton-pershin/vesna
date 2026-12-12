@@ -4,7 +4,7 @@
 
 Issue #18 replaces token-only rejection with recursive, token-measured segmentation. The selected engine remains full-precision Kokoro v1.0 `bm_george`, `continuous=False`, `trim=True`, `en-gb`, speed 1.0, and voice identity `kokoro-en-gb-george-sentence-500-trim-gap500-beb0d184`.
 
-**Implementation revision**: `1e32eb43b741113531364959208706dcdcbe3811`. The implementation preserves every previously bounded segment. A segment over 510 tokens is split nearest its middle at clause punctuation, then whitespace, then a Unicode code-point boundary. Every final piece is measured again before inference. Sentence joins remain 0.50 seconds, clause joins 0.10 seconds, token-only whitespace/code-point joins have no added digital silence, and the final piece has no join gap.
+**Implementation revision**: `989d4334175af33fc992630aa7a8c036924dfe54`, including the merged spec 17 zero-token behavior. The implementation preserves every previously bounded segment. A segment over 510 tokens is split nearest its middle at clause punctuation, then whitespace, then a Unicode code-point boundary. Every final piece is measured again before inference. Sentence joins remain 0.50 seconds, clause joins 0.10 seconds, token-only whitespace/code-point joins have no added digital silence, and the final piece has no join gap.
 
 No private article text, item/version identifier, password, password hash, cookie, or private endpoint is included. The public fixtures are compact equivalents of the reported failure; the 54-character/554-token spaced fixture is the minimal reported-failure equivalent.
 
@@ -31,12 +31,12 @@ All runs used Python 3.12.13, the pinned dependencies, the recorded i7-8550U mac
 
 | Run | Wall seconds | WAV bytes | Peak RSS | Decimal-1 GB margin | Result |
 |---|---:|---:|---:|---:|---|
-| Clause notation | 26.58 | 1,651,788 | 904,736 KiB / 926,449,664 bytes | 73,550,336 bytes | Pass |
-| Spaced notation | 29.83 | 1,649,708 | 903,280 KiB / 924,958,720 bytes | 75,041,280 bytes | Pass |
-| Unbroken notation | 30.17 | 1,678,380 | 890,680 KiB / 912,056,320 bytes | 87,943,680 bytes | Pass |
-| Existing normal boundary | 182.83 | 13,777,388 | 680,372 KiB / 696,700,928 bytes | 303,299,072 bytes | Pass |
-| Existing unpunctuated boundary | 22.68 | 1,215,532 | 945,232 KiB / 967,917,568 bytes | 32,082,432 bytes | Pass |
-| Complete live preparation | 100.94 | Per-paragraph values in JSON | 910,068 KiB / 931,909,632 bytes | 68,090,368 bytes | Pass |
+| Clause notation | 15.36 | 1,651,788 | 923,692 KiB / 945,860,608 bytes | 54,139,392 bytes | Pass |
+| Spaced notation | 18.05 | 1,649,708 | 931,916 KiB / 954,281,984 bytes | 45,718,016 bytes | Pass |
+| Unbroken notation | 18.43 | 1,678,380 | 917,956 KiB / 939,986,944 bytes | 60,013,056 bytes | Pass |
+| Existing normal boundary | 131.81 | 13,778,412 | 684,464 KiB / 700,891,136 bytes | 299,108,864 bytes | Pass |
+| Existing unpunctuated boundary | 13.57 | 1,215,532 | 940,656 KiB / 963,231,744 bytes | 36,768,256 bytes | Pass |
+| Complete live preparation | 65.85 | Per-paragraph values in JSON | 929,248 KiB / 951,549,952 bytes | 48,450,048 bytes | Pass |
 
 Every direct run is below 600 seconds, 25,000,000 WAV bytes, and 1,000,000,000 bytes peak RSS. These measurements cover the recorded fixtures and sequential execution only; they are not a guarantee for arbitrary text or concurrent TTS. The two repeated boundary WAVs are temporary measurement outputs; their hashes, sizes, formats, and measurements are retained without adding duplicate large files.
 
@@ -46,9 +46,9 @@ Every direct run is below 600 seconds, 25,000,000 WAV bytes, and 1,000,000,000 b
 
 - All four paragraphs prepared successfully and produced four ordered, matching paragraph/timing entries.
 - Text, timing, and audio response hashes match the prepared-version manifest. The selected voice identity is present.
-- The complete 859,053-byte, 107.352-second MP3 decoded with FFmpeg without errors.
+- The complete 859,245-byte, 107.376-second MP3 decoded with FFmpeg without errors.
 - A controlled failure occurred before the second paragraph's private request. The first run generated only paragraph 0. Retry reused paragraph 0 and generated only paragraphs 1, 2, and 3.
-- Per-paragraph calls took 5.84–31.72 seconds and returned 162,860–1,678,380 WAV bytes.
+- Per-paragraph calls took 3.13–22.84 seconds and returned 163,884–1,678,380 WAV bytes.
 - TTS listened only on loopback and was not publicly exposed. The controlled listener stopped. No credentials were recorded.
 
 ## Reproduction

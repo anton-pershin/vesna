@@ -10,7 +10,7 @@ import wave
 
 ROOT = Path(__file__).parents[2]
 EVIDENCE = ROOT / "evidence" / "kokoro-token-segmentation"
-IMPLEMENTATION = "1e32eb43b741113531364959208706dcdcbe3811"
+IMPLEMENTATION = "989d4334175af33fc992630aa7a8c036924dfe54"
 
 
 def load(name: str):

@@ -118,7 +118,7 @@ The controlled 3,999-character `boundary-text.txt` has SHA-256 `9f774fb05a923772
 | 150-character chunks, default session | 169.91 | 12,806,664 | 872,604 KiB | 893,546,496 | Pass |
 | Previous locked `vesna-kokoro`, 150-character chunks | 156.52 | 12,805,640 | 872,852 KiB | 893,800,448 | Pass; superseded by prosody review |
 | Issue #15 non-continuous gap500 command | 254.43 | 13,778,412 | 684,456 KiB | 700,882,944 | Pass; historical |
-| Issue #18 token-safe repeat | 182.83 | 13,777,388 | 680,372 KiB | 696,700,928 | Pass; see new evidence |
+| Issue #18 token-safe repeat | 131.81 | 13,778,412 | 684,464 KiB | 700,891,136 | Pass; see new evidence |
 
 The issue #15 gap500 ratio was 0.8864. Its output SHA-256 was `0549eb9b19234e091e9901fc2797af748dbb30dc2a1f271cb7f8e8abf8548241`. The margin to decimal 1 GB was 299,117,056 bytes. The run passed the 600-second and 25,000,000-byte limits. A separate 395-character, 421-token unpunctuated sentence completed in 25.77 seconds, produced 1,215,532 bytes, and used 948,100 KiB (970,854,400 bytes) peak RSS. Its remaining decimal-1 GB margin was 29,145,600 bytes, so this is a tested sample, not a general guarantee. At that revision, the 495-character, 531-token sample was rejected before inference. Issue #18 now splits that token-overflow case; its repeated boundaries and notation-heavy results are in `../kokoro-token-segmentation/`. A 3,994-character sentence without a boundary remains rejected before model loading. These are evidence for the recorded boundary texts, not a guarantee for arbitrary text or concurrent TTS.
 
