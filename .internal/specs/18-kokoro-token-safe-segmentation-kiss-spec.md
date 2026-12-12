@@ -14,7 +14,7 @@ Retain the existing sentence and clause segmentation first. After loading Kokoro
 2. A whitespace boundary, but only when token overflow makes a split necessary.
 3. A boundary between Unicode code points when no clause or whitespace boundary exists.
 
-Do not drop or reorder non-whitespace characters. Whitespace consumed at a split must leave both sides non-empty. Every final piece must be measured again through the same tokenizer path. Complete this token-aware plan for the whole paragraph before inference or output-file creation. A single code point that independently exceeds 510 tokens remains invalid because no smaller text piece exists.
+Do not drop or reorder non-whitespace characters. Whitespace consumed at a split must leave both sides non-empty. Every final piece must be measured again through the same tokenizer path. Complete this token-aware plan for the whole paragraph before inference or output-file creation. A single code point that independently exceeds 510 tokens remains invalid because no smaller text piece exists. Retain spec 17 behavior for zero-token segments: omit them without inference or joins, and emit exactly 0.10 seconds of silence if no speakable piece remains.
 
 **R2. Accepted speech behavior and alignment**
 
@@ -71,7 +71,7 @@ Assert the existing engine arguments, 12,000-frame sentence joins, 2,400-frame c
 
 **T3. Application compatibility regressions**
 
-Run the complete deterministic Python and JavaScript suites and syntax/deployment checks. Retain TTS loopback, timeout, output-limit, retry, audio-assembly, manifest, timing, playback, and offline tests. Verify that deployment examples retain the selected voice identity and all documented bounds. Cover R2–R3.
+Run the complete deterministic Python and JavaScript suites and syntax/deployment checks. Retain TTS loopback, timeout, output-limit, retry, audio-assembly, manifest, timing, playback, and offline tests. Retain spec 17's zero-token omission, fixed-silence, and aligned-article tests alongside token-overflow splitting. Verify that deployment examples retain the selected voice identity and all documented bounds. Cover R2–R3.
 
 **T4. Real token audit and notation synthesis**
 
@@ -146,16 +146,20 @@ The command adds a token-aware planning stage after the existing character-bound
 flowchart LR
   Input["Listening paragraph<br/>at most 4,000 chars"] --> Existing["Existing sentence/clause splitter<br/>500-char bound"]
   Existing --> Measure["Phonemize + tokenize<br/>limit=None"]
-  Measure -->|at most 510 tokens| Keep["Keep existing segment"]
+  Measure -->|zero tokens| Omit["Spec 17: omit without inference/join"]
+  Measure -->|1–510 tokens| Keep["Keep existing segment"]
   Measure -->|over 510 tokens| Split["Split nearest the middle<br/>clause → whitespace → code point"]
   Split --> Measure
   Keep --> Preflight["Complete whole-paragraph plan<br/>before inference/output"]
-  Preflight --> Kokoro["Kokoro continuous=False · trim=True<br/>one native batch per piece"]
+  Omit --> Preflight
+  Preflight -->|speakable pieces| Kokoro["Kokoro continuous=False · trim=True<br/>one native batch per piece"]
+  Preflight -->|no speakable pieces| Silence["Spec 17: 0.10 s fixed silence"]
   Kokoro --> Join["Explicit joins<br/>sentence 0.50 s · clause 0.10 s<br/>token-only 0 s · no trailing gap"]
   Join --> WAV["One mono PCM-16 WAV<br/>per original paragraph"]
+  Silence --> WAV
   WAV --> ExistingAssembly["Existing worker and audio assembly<br/>one paragraph timing entry"]
   classDef changed fill:#c7f9cc,stroke:#16732d,stroke-width:2px;
-  class Measure,Split,Preflight,Join changed;
+  class Measure,Split,Omit,Preflight,Silence,Join changed;
 ```
 
 The selected voice identity remains `kokoro-en-gb-george-sentence-500-trim-gap500-beb0d184`: every previously accepted paragraph follows the same model segmentation and audio path, so compatible cached stages remain valid. Only paragraphs that previously failed the token preflight gain additional model pieces.

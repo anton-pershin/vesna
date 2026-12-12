@@ -17,6 +17,7 @@ MAX_INPUT_CHARS = 4000
 MAX_SEGMENT_CHARS = 500
 MAX_NATIVE_BATCH_TOKENS = 510
 SAMPLE_RATE = 24000
+NON_SPEECH_FRAMES = SAMPLE_RATE // 10
 SENTENCE_END = re.compile(r"[.!?…]+[\"'”’]?\s+")
 SENTENCE_MARKS = frozenset(".!?…")
 CLAUSE_END = re.compile(r"[,;:—]\s*")
@@ -118,7 +119,10 @@ def _token_safe_segments(
     terminal_pause: float,
     clause_pause: float,
 ) -> list[_PlannedSegment]:
-    if _token_count(engine, text) <= MAX_NATIVE_BATCH_TOKENS:
+    token_count = _token_count(engine, text)
+    if token_count == 0:
+        return []
+    if token_count <= MAX_NATIVE_BATCH_TOKENS:
         return [_PlannedSegment(text, terminal_pause)]
     left, right, split_pause = _split_for_token_limit(text, clause_pause)
     return _token_safe_segments(
@@ -155,7 +159,7 @@ def synthesize(
     max_input_chars: int,
     engine_factory: Callable[[str, str], Any] | None = None,
 ) -> None:
-    """Load one model and stream bounded non-continuous segments into one WAV."""
+    """Load one model and stream speakable segments or fixed silence into one WAV."""
     text = input_path.read_text(encoding="utf-8")
     if not text.strip():
         raise ValueError("input text must not be empty")
@@ -180,6 +184,9 @@ def synthesize(
         subtype="PCM_16",
         format="WAV",
     ) as output:
+        if not segments:
+            output.write(np.zeros(NON_SPEECH_FRAMES, dtype=np.float32))
+            total_frames = NON_SPEECH_FRAMES
         for index, segment in enumerate(segments):
             samples, sample_rate = engine.create(
                 segment.text,
