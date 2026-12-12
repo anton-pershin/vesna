@@ -1,0 +1,57 @@
+{
+  "status": "pass",
+  "implementation_commit": "989d4334175af33fc992630aa7a8c036924dfe54",
+  "voice_identity": "kokoro-en-gb-george-sentence-500-trim-gap500-beb0d184",
+  "source_sha256": "2c5266b5bf46cd4314d877654020162b11cc1a58a686d5e219559a379b432615",
+  "paragraphs": 4,
+  "timing_entries": 4,
+  "timing_ids_match": true,
+  "timings_ordered": true,
+  "version_hashes_match": true,
+  "audio_bytes": 859245,
+  "audio_sha256": "70936ed54fef41f4d0d05a423f728d1df613d9d245be31b49308ec6b1bb9547e",
+  "audio_seconds": 107.376,
+  "complete_ffmpeg_decode": "pass",
+  "initial_real_tts_paragraphs": [
+    0
+  ],
+  "injected_failure_before_paragraph": 1,
+  "retry_real_tts_paragraphs": [
+    1,
+    2,
+    3
+  ],
+  "retry_reused_paragraphs": [
+    0
+  ],
+  "per_paragraph_tts": [
+    {
+      "wall_seconds": 3.13,
+      "wav_bytes": 163884,
+      "wav_sha256": "d5119d53390bed3b6a62052ee42c76bfba2dbf0e30c2dd6e7bdcddf406a38303",
+      "paragraph_index": 0
+    },
+    {
+      "wall_seconds": 22.84,
+      "wav_bytes": 1651788,
+      "wav_sha256": "101cbd2f792c1b3e924c06bc3ac80fa93a2f483665e199187475aadd1fc65c77",
+      "paragraph_index": 1
+    },
+    {
+      "wall_seconds": 18.11,
+      "wav_bytes": 1649708,
+      "wav_sha256": "d099ddfe87b36d5c54f92d0cfebc39a8885c7193f4abdfd8e313108f942017dc",
+      "paragraph_index": 2
+    },
+    {
+      "wall_seconds": 18.47,
+      "wav_bytes": 1678380,
+      "wav_sha256": "ba5d9ba90ef43996c05ad561fa3854ec0e03b4d4064355400fce5e73a29a2a1b",
+      "paragraph_index": 3
+    }
+  ],
+  "tts_listener_loopback_only": true,
+  "public_tts_exposure": false,
+  "credentials_recorded": false,
+  "controlled_processes_stopped": true
+}

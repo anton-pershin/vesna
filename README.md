@@ -69,5 +69,6 @@ See [`server/README.md`](server/README.md) for process commands, environment var
 - M4: [`evidence/practical-mobile-interface/`](evidence/practical-mobile-interface/)
 - Issue #13 offline downloads: [`evidence/offline-library-and-playback/`](evidence/offline-library-and-playback/)
 - Issue #15 British voice: [`evidence/british-tts-voice/`](evidence/british-tts-voice/)
+- Issue #18 token-safe notation: [`evidence/kokoro-token-segmentation/`](evidence/kokoro-token-segmentation/)
 
 Do not commit passwords, password hashes, session cookies, private TTS addresses, models, runtime data, or unintended private content.

@@ -12,6 +12,7 @@ from comourat.models import ArticleResult
 
 from conftest import ORIGIN, FakeArticle, sign_in
 from vesna.audio import AudioAssembler
+import vesna.kokoro_main as kokoro_module
 from vesna.kokoro_main import MAX_INPUT_CHARS, MAX_SEGMENT_CHARS, _join_pause_seconds, main
 from vesna.worker import Worker
 
@@ -22,6 +23,26 @@ class FakeTokenizer:
 
     def tokenize(self, phonemes, limit=None):
         return list(phonemes)
+
+
+class ExpandingNumericTokenizer(FakeTokenizer):
+    def __init__(self, factor=100, events=None):
+        self.factor = factor
+        self.events = events
+
+    def phonemize(self, text, lang):
+        assert lang == "en-gb"
+        if self.events is not None:
+            self.events.append(("phonemize", text))
+        return text
+
+    def tokenize(self, phonemes, limit=None):
+        assert limit is None
+        size = sum(
+            self.factor if character.isdigit() or character == "+" else 1
+            for character in phonemes
+        )
+        return list(range(size))
 
 
 class FakeKokoro:
@@ -242,35 +263,120 @@ def test_unbroken_segment_at_limit_is_accepted(tmp_path):
     assert len(engine.calls[0][0]) == MAX_SEGMENT_CHARS
 
 
-def test_later_segment_requiring_native_batching_prevents_all_inference(tmp_path):
+def test_later_token_overflow_is_fully_planned_before_output_and_inference(
+    tmp_path, monkeypatch
+):
     input_path = tmp_path / "input.txt"
     output_path = tmp_path / "output.wav"
-    input_path.write_text("First okay. Second bad.", encoding="utf-8")
+    input_path.write_text("First okay. 123456.", encoding="utf-8")
+    events = []
+
+    class RecordingKokoro(FakeKokoro):
+        def create(self, text, **kwargs):
+            events.append(("create", text))
+            return super().create(text, **kwargs)
+
+    engine = RecordingKokoro("model", "voices", sample=np.ones(2, dtype=np.float32))
+    engine.tokenizer = ExpandingNumericTokenizer(events=events)
+    real_sound_file = kokoro_module.sf.SoundFile
+
+    def recording_sound_file(path, *args, **kwargs):
+        events.append(("output", str(path)))
+        return real_sound_file(path, *args, **kwargs)
+
+    monkeypatch.setattr(kokoro_module.sf, "SoundFile", recording_sound_file)
+    main(arguments(input_path, output_path, tmp_path), engine_factory=lambda *_: engine)
+
+    assert [text for text, _ in engine.calls] == ["First okay.", "123", "456."]
+    first_inference = next(index for index, (kind, _) in enumerate(events) if kind == "create")
+    first_output = next(index for index, (kind, _) in enumerate(events) if kind == "output")
+    assert events[first_output][1] == str(output_path)
+    assert all(kind == "phonemize" for kind, _ in events[:first_output])
+    assert first_output < first_inference
+    assert output_path.is_file()
+
+
+@pytest.mark.parametrize(
+    "text,expected,gap_frames",
+    [
+        ("123, 123 456", ["123,", "123", "456"], [2400, 0]),
+        ("123 123", ["123", "123"], [0]),
+        ("123456", ["123", "456"], [0]),
+        ("12é3456", ["12é", "3456"], [0]),
+        ("12+3456", ["12+", "3456"], [0]),
+    ],
+    ids=[
+        "clause-before-space",
+        "space",
+        "code-point",
+        "unicode-code-point",
+        "symbol-code-point",
+    ],
+)
+def test_token_overflow_uses_bounded_ordered_splits_and_joins(
+    tmp_path, text, expected, gap_frames
+):
+    input_path = tmp_path / "input.txt"
+    output_path = tmp_path / "output.wav"
+    input_path.write_text(text, encoding="utf-8")
+    engine = FakeKokoro("model", "voices", sample=np.ones(2, dtype=np.float32))
+    engine.tokenizer = ExpandingNumericTokenizer()
+
+    main(arguments(input_path, output_path, tmp_path), engine_factory=lambda *_: engine)
+
+    assert [text for text, _ in engine.calls] == expected
+    assert all(
+        len(engine.tokenizer.tokenize(segment, limit=None)) <= 510
+        for segment, _ in engine.calls
+    )
+    assert "".join("".join(expected).split()) == "".join(text.split())
+    with wave.open(str(output_path), "rb") as wav:
+        assert wav.getnframes() == 2 * len(expected) + sum(gap_frames)
+        samples = np.frombuffer(wav.readframes(wav.getnframes()), dtype="<i2")
+    offset = 0
+    for index, gap in enumerate(gap_frames):
+        offset += 2
+        if gap:
+            assert np.all(samples[offset:offset + gap] == 0)
+        offset += gap
+    offset += 2
+    assert offset == len(samples)
+
+
+def test_token_only_split_adds_no_gap_before_the_next_sentence(tmp_path):
+    input_path = tmp_path / "input.txt"
+    output_path = tmp_path / "output.wav"
+    input_path.write_text("123456. Next.", encoding="utf-8")
+    engine = FakeKokoro("model", "voices", sample=np.ones(2, dtype=np.float32))
+    engine.tokenizer = ExpandingNumericTokenizer()
+
+    main(arguments(input_path, output_path, tmp_path), engine_factory=lambda *_: engine)
+
+    assert [text for text, _ in engine.calls] == ["123", "456.", "Next."]
+    with wave.open(str(output_path), "rb") as wav:
+        assert wav.getnframes() == 6 + 12000
+        samples = np.frombuffer(wav.readframes(wav.getnframes()), dtype="<i2")
+    assert np.all(samples[4:12004] == 0)
+    assert np.all(samples[12004:] != 0)
+
+
+def test_later_single_code_point_over_token_limit_prevents_all_inference(tmp_path):
+    input_path = tmp_path / "input.txt"
+    output_path = tmp_path / "output.wav"
+    input_path.write_text("First okay. 1", encoding="utf-8")
     engine = FakeKokoro("model", "voices", sample=np.ones(2, dtype=np.float32))
 
-    class RecordingTokenizer(FakeTokenizer):
-        def __init__(self):
-            self.languages = []
-            self.limits = []
-
-        def phonemize(self, text, lang):
-            self.languages.append(lang)
-            return text
-
+    class ImpossibleTokenizer(FakeTokenizer):
         def tokenize(self, phonemes, limit=None):
-            self.limits.append(limit)
-            if "Second" in phonemes:
+            if phonemes == "1":
                 return list(range(511))
             return list(phonemes)
 
-    tokenizer = RecordingTokenizer()
-    engine.tokenizer = tokenizer
+    engine.tokenizer = ImpossibleTokenizer()
     with pytest.raises(SystemExit) as failure:
         main(arguments(input_path, output_path, tmp_path), engine_factory=lambda *_: engine)
     assert failure.value.code == 1
     assert engine.calls == []
-    assert tokenizer.languages == ["en-gb", "en-gb"]
-    assert tokenizer.limits == [None, None]
     assert not output_path.exists()
 
 

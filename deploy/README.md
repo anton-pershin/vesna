@@ -36,18 +36,18 @@ Use a clean checkout at `/opt/vesna`:
 ```sh
 sudo git clone https://github.com/anton-pershin/vesna.git /opt/vesna
 cd /opt/vesna
-git checkout 02acc0b44144e6215b287d1609d0866730b08b5d
+git checkout 989d4334175af33fc992630aa7a8c036924dfe54
 UV_PROJECT_ENVIRONMENT=/opt/vesna/venv uv sync --project server --extra tts --locked
 bash deploy/install_kokoro_model.sh
 ```
 
-The checkout is pinned to the reviewed issue #15 implementation. Do not substitute a moving branch when reproducing this evidence. The pin identifies the last reviewed implementation head before the acceptance-only evidence update; that update changes no production code. Record a different reviewed commit explicitly if you deploy a later revision.
+The checkout is pinned to the issue #18 token-safe implementation head. Do not substitute a moving branch when reproducing this evidence. Later specification, documentation, evidence, and review-record commits do not change that implementation. Record a different reviewed commit explicitly if you deploy a later revision.
 
 The model script downloads only public HTTPS files from pinned locations and verifies SHA-256 for the ONNX model, voice table, upstream model card, voice information, and Apache-2.0 license before installation. Keep all five files together under `/opt/vesna/models/kokoro`. Do not commit the downloaded assets. Synthesis uses no network service.
 
 The selected voice identity is `kokoro-en-gb-george-sentence-500-trim-gap500-beb0d184`. Only new or failed-and-retried preparations use it; existing prepared versions keep their stored voice identity and audio and are not regenerated. The supplied environment examples set a 4,000-character paragraph limit in the API, worker, private TTS service, and engine command. They set the engine and worker TTS deadlines to 600 seconds and the worker lease to 900 seconds. Keep exactly one worker and sequential TTS requests. The WAV limit remains 25,000,000 bytes. See `evidence/british-tts-voice/` for the measured resource boundary and listening selection.
 
-To avoid mid-sentence seams, the command uses one complete sentence per model call with `continuous=False` and `trim=True`, preserving the accepted non-continuous onset. It adds explicit joins of 0.50 seconds after sentence-ending punctuation and 0.10 seconds after a forced clause split, with no trailing join gap. A sentence over 500 characters is split only at clause punctuation; if no such boundary exists, the command rejects it before model loading. Every segment must also fit the 510-token single-batch limit; larger segments are rejected before inference or output creation. It never splits at an ordinary space. Question and exclamation marks remain in their full sentence context, but tonal quality for those marks is no longer an issue #15 requirement. The [user accepted the 0.50-second sentence gaps](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7316388568).
+The command starts with one complete sentence per model call using `continuous=False` and `trim=True`, preserving the accepted non-continuous onset. A sentence over 500 characters is split only at clause punctuation; if no such boundary exists, the command rejects it before model loading. If the resulting segment exceeds 510 tokens, recursive token-aware planning splits nearest the middle at clause punctuation, then whitespace, then a Unicode code-point boundary. Every final piece fits one native batch, and all planning finishes before inference or output creation. Existing bounded text keeps its previous segments and never gains an ordinary-space split. Explicit joins remain 0.50 seconds after sentence-ending punctuation and 0.10 seconds after a clause split. Token-forced whitespace and code-point splits add no digital gap, and no trailing join gap is added. Question and exclamation marks remain in their full sentence context, but tonal quality for those marks is no longer an issue #15 requirement. The [user accepted the 0.50-second sentence gaps](https://github.com/anton-pershin/vesna/pull/16#issuecomment-7316388568). See `evidence/kokoro-token-segmentation/` for the notation-heavy checks.
 
 Create the service account, data directory, and secret directory:
 
